@@ -254,6 +254,48 @@ proba:['Probabilidad = casos a favor ÷ casos posibles.\nNo ocurre: 1 − P.\nDo
 decide:['Pasá las opciones a la misma medida y compará.\nValor esperado = probabilidad × premio: lo que ganás en promedio si repetís muchas veces.',
  [['Cofre A: 50 % de 200 monedas. Cofre B: 20 % de 600.',['A: 0,5 × 200 = 100.','B: 0,2 × 600 = 120.','En promedio conviene B, aunque sale menos veces.']]]]
 };
+/* ===== Dibujos ===== */
+const P='var(--pri)',O='var(--ok)',B='var(--bad)',E='var(--est)';
+const tx=(x,y,s,c,z)=>`<text x="${x}" y="${y}" fill="${c||'currentColor'}" font-size="${z||14}" font-weight="700" text-anchor="middle">${s}</text>`;
+const ln=(d,c,w,x)=>`<path d="${d}" fill="none" stroke="${c||'currentColor'}" stroke-width="${w||2}" ${x||''}/>`;
+const ci=(x,y,r,c,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f||'none'}" stroke="${c||'currentColor'}" stroke-width="3"/>`;
+const bx=(x,y,w,h,c,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f||'none'}" stroke="${c||'currentColor'}" stroke-width="3"/>`;
+const sv=(label,body,h)=>`<svg viewBox="0 0 320 ${h||170}" role="img" aria-label="${label}">${body}</svg>`;
+const flow=(a)=>a.map(([s,c],i)=>bx(8+i*108,55,88,46,c)+tx(52+i*108,83,s,c,13)+(i<a.length-1?tx(102+i*108,84,'→'):'')).join('');
+const V={
+circ:sv('Circunferencia con centro y radio',ci(160,85,65,P)+ci(160,85,3,B,B)+ln('M160 85H225',B,3)+tx(192,77,'radio r',B)+tx(160,108,'centro (h; k)')),
+rectas:sv('Recta secante, tangente y exterior',[[55,'Secante','2 puntos',62,P],[160,'Tangente','1 punto',40,O],[265,'Exterior','0 puntos',20,B]].map(([x,n,p,y,c])=>ci(x,80,40,'currentColor')+ln(`M${x-48} ${y}H${x+48}`,c,4)+tx(x,142,n,c)+tx(x,160,p)).join('')),
+trasl:sv('Círculo que se desliza',ci(65,110,35,'currentColor')+ci(235,60,35,P)+ln('M65 110H235V60',B,3,'stroke-dasharray="6"')+tx(150,130,'→ x suma',B)+tx(285,100,'↑ y suma',B)+tx(150,30,'el radio NO cambia',O)),
+poli:sv('Área y perímetro',bx(20,30,110,80,P,'rgba(99,102,241,.25)')+tx(75,75,'área',P,16)+tx(75,135,'relleno')+bx(190,30,110,80,B)+tx(245,75,'perímetro',B,16)+tx(245,135,'borde')),
+transf:sv('Reflejos de un punto',ln('M20 85H300M160 10V160')+ci(220,40,5,P,P)+ci(100,40,5,B,B)+ci(220,130,5,O,O)+ln('M212 40H110',B,2,'stroke-dasharray="5"')+ln('M220 48V122',O,2,'stroke-dasharray="5"')+tx(248,32,'(3; 2)',P)+tx(70,32,'(−3; 2)',B)+tx(252,148,'(3; −2)',O)),
+cuerpos:sv('Esfera cortada con triángulo rectángulo',ci(110,85,70,'currentColor')+`<ellipse cx="110" cy="45" rx="57" ry="11" fill="none" stroke="${P}" stroke-width="3"/>`+ln('M110 85V45',O,4)+ln('M110 45H167',P,4)+ln('M110 85L167 45',B,4)+tx(96,70,'d',O,16)+tx(138,37,'r',P,16)+tx(148,78,'R',B,16)+tx(250,80,'R² = d² + r²',B,17)+tx(250,105,'(Pitágoras)')),
+func:sv('Máquina de funciones',flow([['entra x = 2',P],['× 3 + 1',E],['sale 7',O]])+tx(160,130,'f(x) = 3x + 1',E,16)),
+graf:sv('Recta, parábola y exponencial',ln('M15 120L95 30',P,4)+ln('M120 30Q160 190 200 30',O,4)+ln('M220 120Q285 115 302 25',B,4)+tx(55,148,'lineal',P)+tx(160,148,'cuadrática',O)+tx(262,148,'exponencial',B)),
+probl:sv('Del enunciado a la respuesta',flow([['leer',P],['ecuaciones',E],['resolver',O]])+tx(160,135,'y al final: ¡comprobar!',B)),
+modelo:sv('Cómo crece cada modelo',[['Lineal','2, 4, 6, 8','+2 siempre',P],['Exponencial','2, 4, 8, 16','×2 siempre',B],['Cuadrático','1, 4, 9, 16','+3, +5, +7',O]].map(([n,d,r,c],i)=>bx(5,8+i*54,310,46,c)+tx(60,36+i*54,n,c)+tx(163,36+i*54,d)+tx(265,36+i*54,r,c)).join('')),
+posic:sv('Moda, mediana y media',[3,3,5,7,8,9,14].map((n,i)=>bx(12+i*43,45,36,36,i==3?B:i<2?P:'currentColor')+tx(30+i*43,69,n)).join('')+tx(72,30,'moda (repetido)',P)+tx(159,110,'↑ mediana (centro)',B)+tx(160,145,'media = suma ÷ cuántos',O,15),160),
+varia:sv('Datos juntos y datos separados',[140,150,158,166,176].map(x=>ci(x,45,4,O,O)).join('')+[40,100,160,220,280].map(x=>ci(x,110,4,B,B)).join('')+ln('M160 25V130','currentColor',1,'stroke-dasharray="4"')+tx(160,75,'juntos: desviación pequeña',O)+tx(160,150,'regados: desviación grande',B)),
+cajas:sv('Partes de un diagrama de caja',ln('M25 75H85M235 75H295M25 60v30M295 60v30')+bx(85,45,150,60,P)+ln('M150 45v60',B,4)+tx(25,125,'mín')+tx(85,125,'Q1',P)+tx(150,35,'mediana',B)+tx(235,125,'Q3',P)+tx(295,125,'máx')+['25%','25%','25%','25%'].map((s,i)=>tx([55,117,192,265][i],155,s,O)).join('')),
+proba:sv('Bolsa con 3 rojas y 5 verdes',Array.from({length:8},(_,i)=>ci(38+i*35,45,13,i<3?B:O,i<3?B:O)).join('')+tx(160,100,'¿roja?',B,16)+tx(160,128,'3 rojas ÷ 8 bolas = 3/8',P,17)+tx(160,158,'a favor ÷ posibles')),
+decide:sv('Comparar dos opciones con barras',tx(160,18,'premio promedio')+bx(60,75,70,65,P,P)+bx(190,62,70,78,O,O)+tx(95,65,'100',P,16)+tx(225,52,'120 ✓',O,16)+tx(95,160,'50% de 200')+tx(225,160,'20% de 600'))
+};
+const IDEA={
+circ:'📍 Centro: signos AL REVÉS\n📏 Radio: raíz del último número\n(x − h)² + (y − k)² = r²',
+rectas:'Compará la distancia al centro (d) con el radio (r)\nd < r  ·  d = r  ·  d > r',
+trasl:'Solo se mueve el centro\n→ ↑ suman   ← ↓ restan',
+poli:'Rectángulo: base × altura\nRegular: perímetro × apotema ÷ 2\nCírculo: πr² (área) · 2πr (borde)',
+transf:'Eje x: cambia y\nEje y: cambia x\nGiro 90°: (−y; x)   180°: (−x; −y)',
+cuerpos:'Cortar una esfera = un círculo 🔵',
+func:'Metés un número y sale otro\n🚫 No dividir entre 0\n🚫 No raíz de negativos',
+graf:'Vértice: x = −b ÷ 2a\nlogₐ b = c  ⇔  aᶜ = b',
+probl:'Una ecuación por cada dato',
+modelo:'Mirá cómo cambia y 👀\nSi solo suma 1 cuando x se multiplica: logarítmico',
+posic:'⚠️ Primero ordená\nQ1 y Q3: el centro de cada mitad',
+varia:'Recorrido = máx − mín\nDesviación = √variancia',
+cajas:'CV = desviación ÷ media × 100\nMenor CV = más parejo',
+proba:'NO pasa: 1 − P\nDos seguidas: se multiplican',
+decide:'Probabilidad × premio\nGana el número más grande'
+};
 function guideList(){
   show(`<button id="back">← Inicio</button><h1>📘 Cómo se resuelve</h1><p class="mut">Elegí un tema para repasar.</p>
   ${Object.entries(AREAS).map(([a,n])=>`<h2>${n}</h2>${T.filter(t=>t.area===a).map(t=>`<button class="topic" data-g="${t.id}" style="border-left-color:var(--${a})">${t.name}</button>`).join('')}`).join('')}`);
@@ -262,8 +304,8 @@ function guideList(){
 }
 function guide(t){
   const [idea,ex]=G[t.id];
-  show(`<button id="back">← Temas</button><h1>${t.name}</h1><div class="card" style="white-space:pre-line">${idea}</div>
-  ${ex.map(([q,steps],i)=>`<div class="card"><b>Ejemplo ${i+1}</b><p>${q}</p><p class="mut">Pensalo primero y después destapá los pasos.</p><ol>${steps.map(s=>`<li hidden>${s}</li>`).join('')}</ol><button class="ghost" data-s>Ver paso 1</button></div>`).join('')}
+  show(`<button id="back">← Temas</button><h1>${t.name}</h1><div class="card">${V[t.id]}</div><div class="card big" style="white-space:pre-line">${IDEA[t.id]}</div>
+  ${ex.map(([q,steps],i)=>`<div class="card"><b>Ejemplo ${i+1}</b><p>${q}</p><p class="mut">Pensalo primero y después destapá los pasos.</p><ol style="padding:0;list-style-position:inside">${steps.map(s=>`<li hidden style="background:var(--bg);border-radius:10px;padding:10px;margin:6px 0">${s}</li>`).join('')}</ol><button class="ghost" data-s>Ver paso 1</button></div>`).join('')}
   <button class="btn" id="try">Ahora probá vos</button>`);
   on('back',guideList);on('try',()=>lesson(t));
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
@@ -293,7 +335,7 @@ function home(){
 function lesson(t){
   let i=0;
   const step=()=>{
-    show(`<button id="back">← Inicio</button><h1>${t.name}</h1><p class="mut">Truco ${i+1} de ${t.tips.length}</p><div class="card big">${t.tips[i]}</div>
+    show(`<button id="back">← Inicio</button><h1>${t.name}</h1><p class="mut">Truco ${i+1} de ${t.tips.length}</p><div class="card">${V[t.id]}</div><div class="card big">${t.tips[i]}</div>
     <button class="btn" id="next">${i<t.tips.length-1?'Siguiente truco':'⚔️ Jefe final'}</button>
     ${t.demo?'<button class="ghost" id="demo">Jugar con la gráfica</button>':''}
     <button class="ghost" id="warm">Calentamiento (fácil)</button>
