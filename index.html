@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pura Mate</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#4f46e5">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#17202e;--mut:#5d6778;--line:#dde2ec;--pri:#4f46e5;--ok:#0f8a5f;--okbg:#def5ea;--bad:#c2334d;--badbg:#fde5e9;--geo:#0e7490;--alg:#7c3aed;--est:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#10141c;--card:#1a202c;--ink:#eef1f7;--mut:#a3adc0;--line:#2d3546;--pri:#8b85ff;--ok:#4ade9f;--okbg:#12352a;--bad:#ff8095;--badbg:#3d1c26;--geo:#38bdd8;--alg:#b794ff;--est:#f5a94a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.7rem;margin:8px 0}h2{font-size:1.1rem;margin:24px 0 8px}
+p{margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.btn{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700;width:100%;margin-top:10px}
+@media (prefers-color-scheme:dark){.btn{color:#10141c}}
+.ghost{width:100%;margin-top:10px}
+.topic{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin:8px 0;align-items:center;border-left-width:8px}
+.stats{display:flex;gap:8px}.stat{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.stat b{display:block;font-size:1.3rem}.mut{color:var(--mut);font-size:.9rem}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}
+.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;opacity:1}
+.fb{border-radius:14px;padding:12px;margin-top:8px}.fb.good{background:var(--okbg)}.fb.wrong{background:var(--badbg)}
+.big{font-size:1.15rem;font-weight:600;white-space:pre-line}
+svg{width:100%;height:auto;display:block}
+input[type=range]{width:100%}
+.mono{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const nz=(a,b)=>{let n=0;while(!n)n=R(a,b);return n};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const num=n=>String(Math.round(n*100)/100).replace('.',',').replace('-','−');
+const sg=n=>n<0?'− '+num(-n):'+ '+num(n);
+const par=n=>n<0?'('+num(n)+')':num(n);
+const pt=(x,y)=>'('+num(x)+'; '+num(y)+')';
+const xm=h=>h===0?'x²':'(x '+sg(-h)+')²';
+const ym=k=>k===0?'y²':'(y '+sg(-k)+')²';
+const circ=(h,k,r)=>xm(h)+' + '+ym(k)+' = '+r*r;
+/* q = enunciado, a = correcta, w = distractores, e = explicación */
+function Q(q,a,w,e,extra){
+  const set=[String(a)];
+  for(const x of w.map(String)) if(!set.includes(x)&&set.length<4) set.push(x);
+  let i=1;
+  while(set.length<4&&extra!==false){const n=Number(String(a).replace('−','-').replace(',','.'));if(isNaN(n))break;const c=num(n+(i%2?1:-1)*Math.ceil(i/2));if(!set.includes(c))set.push(c);i++}
+  return {q,a:set[0],o:shuf(set),e};
+}
+
+const T=[
+{id:'circ',area:'geo',name:'La circunferencia',tips:['La ecuación es (x − h)² + (y − k)² = r². El centro es (h; k).','Truco: los signos del centro salen AL REVÉS. En (x − 3)² + (y + 2)² = 25 el centro es (3; −2).','El número de la derecha es r², no r. Sacale raíz: √25 = 5.'],demo:'circle',gen(){
+  const h=nz(-6,6),k=nz(-6,6),r=R(2,9);
+  return pick([
+  ()=>Q(`¿Cuál es el centro de ${circ(h,k,r)}?`,pt(h,k),[pt(-h,-k),pt(h,-k),pt(-h,k)],`Se invierten los signos de lo que está dentro de los paréntesis: ${pt(h,k)}.`),
+  ()=>Q(`¿Cuánto mide el radio de ${circ(h,k,r)}?`,r,[r*r,2*r,r+1],`r² = ${r*r}, entonces r = √${r*r} = ${r}.`),
+  ()=>Q(`¿Cuál ecuación tiene centro ${pt(h,k)} y radio ${r}?`,circ(h,k,r),[circ(-h,-k,r),xm(h)+' + '+ym(k)+' = '+r,circ(h,-k,r)],`Restás el centro dentro de los paréntesis y elevás el radio al cuadrado.`,false)])();}},
+{id:'rectas',area:'geo',name:'Rectas y circunferencias',tips:['Compará la distancia d (del centro a la recta) con el radio r.','d < r: secante (la corta en 2 puntos). d = r: tangente (la toca en 1). d > r: exterior (no la toca).','Rectas paralelas: misma pendiente. Perpendiculares: las pendientes multiplicadas dan −1.'],gen(){
+  return pick([
+  ()=>{const r=R(3,9),d=pick([r,r-R(1,2),r+R(1,4)]);const a=d<r?'Secante':d==r?'Tangente':'Exterior';return Q(`Una circunferencia tiene radio ${r} y su centro está a ${d} unidades de una recta. La recta es:`,a,['Secante','Tangente','Exterior','Un diámetro'],`d = ${d} y r = ${r}, por eso es ${a.toLowerCase()}.`,false)},
+  ()=>{const m=pick([2,3,4,5]),b=nz(-8,8);return Q(`¿Cuál es la pendiente de una recta perpendicular a y = ${m}x ${sg(b)}?`,'−1/'+m,[String(m),'1/'+m,'−'+m],`Se invierte la fracción y se cambia el signo: −1/${m}.`,false)},
+  ()=>{const m=nz(-6,6),b=R(1,8);const l=(s,c)=>`y = ${s==1?'':s==-1?'−':num(s)}x ${sg(c)}`;return Q(`¿Cuál recta es paralela a ${l(m,b)}?`,l(m,-b),[l(-m,b),l(m+(m==-1?2:1),b),l(-m,-b)],`Paralelas: la misma pendiente (${num(m)}).`,false)}])();}},
+{id:'trasl',area:'geo',name:'Mover circunferencias',tips:['Trasladar es mover sin cambiar el tamaño: el radio queda igual.','Solo movés el centro: derecha suma en x, izquierda resta; arriba suma en y, abajo resta.'],demo:'circle',gen(){
+  const h=R(-5,5),k=R(-5,5),r=R(2,6),a=R(1,5),b=R(1,5),sx=pick([1,-1]),sy=pick([1,-1]);
+  const H=h+sx*a,K=k+sy*b;
+  return Q(`La circunferencia ${circ(h,k,r)} se traslada ${a} unidades a la ${sx>0?'derecha':'izquierda'} y ${b} hacia ${sy>0?'arriba':'abajo'}. ¿Cuál es el nuevo centro?`,pt(H,K),[pt(h-sx*a,k-sy*b),pt(H,k-sy*b),pt(h+sy*b,k+sx*a),pt(-H,-K),pt(h,k)],`Centro original ${pt(h,k)}. En x: ${num(h)} ${sg(sx*a)} = ${num(H)}. En y: ${num(k)} ${sg(sy*b)} = ${num(K)}.`,false);}},
+{id:'poli',area:'geo',name:'Áreas y perímetros',tips:['Perímetro = la suma de todos los lados.','Polígono regular: área = (perímetro × apotema) ÷ 2.','Cuadrado inscrito en una circunferencia: su diagonal es el diámetro, y el área es 2r².'],gen(){
+  return pick([
+  ()=>{const [n,name]=pick([[5,'pentágono'],[6,'hexágono'],[8,'octágono']]),l=R(4,12),p=n*l;return Q(`¿Cuál es el perímetro de un ${name} regular de lado ${l} cm?`,p,[p+l,p-l,l*l],`${n} lados × ${l} = ${p} cm.`)},
+  ()=>{const l=pick([4,6,8,10]),ap=R(3,9),p=6*l;return Q(`Un hexágono regular tiene lado ${l} y apotema aproximada ${ap}. ¿Cuál es su área con esos datos?`,p*ap/2,[p*ap,l*ap/2,p+ap],`Perímetro = ${p}. Área = ${p} × ${ap} ÷ 2 = ${p*ap/2}.`)},
+  ()=>{const r=R(3,10);return Q(`¿Cuál es el área de un cuadrado inscrito en una circunferencia de radio ${r}?`,2*r*r,[r*r,4*r*r,4*r],`Diagonal = ${2*r}. Área = diagonal² ÷ 2 = ${2*r*r}.`)}])();}},
+{id:'transf',area:'geo',name:'Simetrías y transformaciones',tips:['Reflejar en el eje x cambia el signo de y. En el eje y, cambia el signo de x.','Rotar 180° (desde el origen) cambia los dos signos.','Homotecia de razón k (centro en el origen): multiplicás x e y por k.','Un polígono regular de n lados tiene n ejes de simetría.'],gen(){
+  const x=nz(-8,8),y=nz(-8,8);const all=[pt(x,-y),pt(-x,y),pt(-x,-y),pt(y,x),pt(x,y)];
+  return pick([
+  ()=>{const [t,a]=pick([['se refleja respecto al eje x',pt(x,-y)],['se refleja respecto al eje y',pt(-x,y)],['se rota 180° alrededor del origen',pt(-x,-y)]]);return Q(`El punto ${pt(x,y)} ${t}. ¿Cuál es su imagen?`,a,all,`La imagen es ${a}. Repasá cuál signo cambia en cada caso.`,false)},
+  ()=>{const k=R(2,4);return Q(`Aplicá una homotecia de razón ${k} y centro en el origen al punto ${pt(x,y)}.`,pt(k*x,k*y),[pt(x+k,y+k),pt(k*x,y),pt(x,k*y)],`Multiplicás ambas coordenadas por ${k}.`,false)},
+  ()=>{const n=R(3,10);return Q(`¿Cuántos ejes de simetría tiene un polígono regular de ${n} lados?`,n,[2*n,n-1,n+1],`En un polígono regular hay tantos ejes como lados: ${n}.`)}])();}},
+{id:'cuerpos',area:'geo',name:'Esfera, cilindro y cono',tips:['Cortar una esfera con un plano SIEMPRE da un círculo.','Radio de la esfera R, distancia al corte d, radio del corte r: R² = d² + r² (Pitágoras).','Cilindro: cortado paralelo a la base da un círculo; cortado perpendicular a la base, un rectángulo.'],gen(){
+  const [a,b,c]=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[7,24,25],[9,12,15]]);
+  return pick([
+  ()=>Q(`Una esfera de radio ${c} se corta con un plano a ${a} unidades del centro. ¿Cuál es el radio del círculo que se forma?`,b,[c-a,c+a,a],`r = √(${c}² − ${a}²) = √${c*c-a*a} = ${b}.`),
+  ()=>Q(`Una esfera de radio ${c} tiene una sección circular de radio ${b}. ¿A qué distancia del centro está el corte?`,a,[c-b,b,c],`d = √(${c}² − ${b}²) = ${a}.`),
+  ()=>{const [t,r]=pick([['un cilindro con un plano paralelo a la base','Círculo'],['un cilindro con un plano perpendicular a la base','Rectángulo'],['un cono con un plano paralelo a la base','Círculo'],['un cono con un plano perpendicular a la base que pasa por la punta','Triángulo']]);return Q(`Al cortar ${t}, se obtiene un:`,r,['Círculo','Rectángulo','Triángulo','Pentágono'],`La sección es un ${r.toLowerCase()}. Imaginate cortando un tubo o un cono de fiesta.`,false)}])();}},
+
+{id:'func',area:'alg',name:'Funciones: lo básico',tips:['Una función es una máquina: entra x, sale f(x). Para evaluar, cambiá x por el número.','Dominio: lo que SÍ puede entrar. No se divide entre 0 ni hay raíz cuadrada de negativos.','Composición (f∘g)(x): primero g, después f.','Inversa: despejá x y luego intercambiá las letras.'],gen(){
+  const a=nz(-5,6),b=nz(-9,9),x=R(-4,6);const f=`f(x) = ${num(a)}x ${sg(b)}`;
+  return pick([
+  ()=>Q(`Si ${f}, ¿cuánto es f(${num(x)})?`,num(a*x+b),[num(a*x-b),num(a+x+b),num(-a*x+b)],`${num(a)} · ${par(x)} ${sg(b)} = ${num(a*x+b)}.`),
+  ()=>{const c=nz(-8,8);return Q(`¿Cuál es el dominio máximo de f(x) = 1 / (x ${sg(-c)})?`,`Todos los reales menos ${num(c)}`,[`Todos los reales menos ${num(-c)}`,'Todos los reales',`Los reales mayores que ${num(c)}`],`El denominador no puede ser 0, así que x ≠ ${num(c)}.`,false)},
+  ()=>{const m=R(2,4),n=R(1,5),p=R(2,4),t=R(1,4);const g=p*t,res=m*g+n;return Q(`Si f(x) = ${m}x + ${n} y g(x) = ${p}x, ¿cuánto es (f∘g)(${t})?`,res,[p*(m*t+n),m*t+n+g,res-n],`Primero g(${t}) = ${g}. Luego f(${g}) = ${res}.`)},
+  ()=>{const m=R(2,7),n=R(1,9);return Q(`¿Cuál es la inversa de f(x) = ${m}x + ${n}?`,`(x − ${n}) / ${m}`,[`(x + ${n}) / ${m}`,`${m}x − ${n}`,`x/${m} − ${n}`],`y = ${m}x + ${n} → x = (y − ${n})/${m}.`,false)}])();}},
+{id:'graf',area:'alg',name:'Lineal, cuadrática, exponencial y log',tips:['Pendiente m = (y₂ − y₁) / (x₂ − x₁).','Parábola ax² + bx + c: abre hacia arriba si a > 0. El vértice está en x = −b / (2a).','Exponencial aˣ: crece si a > 1 y decrece si 0 < a < 1.','logₐ(b) = c significa aᶜ = b. ¡Es la pregunta "¿a qué exponente?"!'],demo:'parab',gen(){
+  return pick([
+  ()=>{const m=nz(-5,5),x1=R(-4,3),x2=x1+R(1,4),y1=R(-6,6),y2=y1+m*(x2-x1);return Q(`¿Cuál es la pendiente de la recta que pasa por ${pt(x1,y1)} y ${pt(x2,y2)}?`,num(m),[num(-m),num(y2-y1+1),num(x2-x1)],`(${num(y2)} − ${par(y1)}) / (${num(x2)} − ${par(x1)}) = ${num(m)}.`)},
+  ()=>{const h=nz(-6,6),a=pick([1,2,-1]),b=-2*a*h,c=R(-5,5);return Q(`¿Cuál es la coordenada x del vértice de f(x) = ${a==1?'':a==-1?'−':a}x² ${sg(b)}x ${sg(c)}?`,num(h),[num(-h),num(b),num(2*h)],`x = −b/(2a) = ${num(-b)} / ${par(2*a)} = ${num(h)}.`)},
+  ()=>{const base=pick([2,3,5,10]),e=R(2,base>3?3:5),v=base**e;return Q(`¿Cuánto es log base ${base} de ${v}?`,e,[v/base,e+1,e-1],`${base} elevado a la ${e} = ${v}.`)},
+  ()=>{const b=pick(['(1/2)','(1/3)','0,8']),c=pick(['2','5','1,5']);const up=Math.random()<.5,base=up?c:b;return Q(`La función f(x) = ${base}ˣ es:`,up?'Creciente':'Decreciente',['Creciente','Decreciente','Constante','Una parábola'],up?'La base es mayor que 1: crece.':'La base está entre 0 y 1: decrece.',false)}])();}},
+{id:'probl',area:'alg',name:'Problemas y sistemas',tips:['Poné nombre a lo que no sabés (x, y) y traducí cada frase a una ecuación.','Sistema 2×2: restá o sumá las ecuaciones para eliminar una letra.','Siempre revisá: meté tu respuesta en el problema original.'],gen(){
+  return pick([
+  ()=>{const q=R(5,15)*100,g=R(2,4)*100,a=R(2,6),b=R(2,6);const c=a*q+b*g,d=(a+1)*q+b*g;return Q(`En una soda, ${a} empanadas y ${b} frescos cuestan ₡${c}. ${a+1} empanadas y ${b} frescos cuestan ₡${d}. ¿Cuánto vale una empanada?`,'₡'+q,['₡'+g,'₡'+(q+g),'₡'+(q+100),'₡'+(q-100)],`Restando las dos compras queda 1 empanada: ${d} − ${c} = ${q}.`,false)},
+  ()=>{const x=R(8,30),y=R(2,x-1);return Q(`Dos números suman ${x+y} y su diferencia es ${x-y}. ¿Cuál es el mayor?`,x,[y,x+1,x+y],`Sumá las ecuaciones: 2x = ${2*x}, x = ${x}.`)},
+  ()=>{const f=R(10,30)*100,v=R(3,9)*100,k=R(3,12);return Q(`Un taxi cobra ₡${f} de banderazo y ₡${v} por kilómetro (datos inventados). ¿Cuánto cuesta un viaje de ${k} km?`,'₡'+(f+v*k),['₡'+v*k,'₡'+(f*k+v),'₡'+(f+v*(k-1))],`C(x) = ${v}x + ${f}; C(${k}) = ${f+v*k}.`,false)}])();}},
+{id:'modelo',area:'alg',name:'¿Cuál modelo es?',tips:['Lineal: SUMA lo mismo cada paso (3, 7, 11, 15).','Exponencial: MULTIPLICA por lo mismo (3, 6, 12, 24).','Cuadrático: las diferencias cambian parejo (1, 4, 9, 16).','Logarítmico: crece cada vez más lento; x se multiplica y y solo suma.'],gen(){
+  const kind=pick(['Lineal','Cuadrático','Exponencial','Logarítmico']),a=R(2,5),b=R(1,6);
+  let xs=[1,2,3,4],ys;
+  if(kind==='Lineal')ys=xs.map(x=>a*x+b);
+  if(kind==='Cuadrático')ys=xs.map(x=>a*x*x+b);
+  if(kind==='Exponencial')ys=xs.map(x=>b*a**x);
+  if(kind==='Logarítmico'){xs=[1,a,a*a,a**3];ys=[0,1,2,3].map(i=>b+i)}
+  return Q(`¿Qué modelo se ajusta a estos datos?\nx: ${xs.join(', ')}\ny: ${ys.join(', ')}`,kind,['Lineal','Cuadrático','Exponencial','Logarítmico'],{Lineal:`y siempre suma ${a}.`,Cuadrático:'Las diferencias de y aumentan siempre en la misma cantidad.',Exponencial:`y siempre se multiplica por ${a}.`,Logarítmico:`x se multiplica por ${a} pero y solo suma 1.`}[kind],false);}},
+
+{id:'posic',area:'est',name:'Media, mediana, moda y cuartiles',tips:['Moda: la que más se repite.','Mediana: la del centro, PERO primero ordená los datos.','Media: sumá todo y dividí entre cuántos son.','Cuartiles: Q1 es la mediana de la mitad de abajo y Q3 la de la mitad de arriba.'],gen(){
+  return pick([
+  ()=>{const m=R(6,20),d=R(1,4),e=R(1,4),data=shuf([m-d,m+d,m-e,m+e,m]);return Q(`¿Cuál es la media de: ${data.join(', ')}?`,m,[m+1,m-1,data[2]===m?m+2:data[2]],`Suma = ${5*m}; entre 5 = ${m}.`)},
+  ()=>{const s=[R(1,5)];for(let i=1;i<7;i++)s.push(s[i-1]+R(1,4));const d=shuf(s);const [t,i]=pick([['la mediana',3],['el cuartil 1',1],['el cuartil 3',5]]);return Q(`¿Cuál es ${t} de: ${d.join(', ')}?`,s[i],[s[i-1],s[i+1],d[3]],`Ordenados: ${s.join(', ')}. Ocupa la posición ${i+1}.`)},
+  ()=>{const m=R(2,9),d=shuf([m,m,m,m+1,m+2,m+3,m+3]);return Q(`¿Cuál es la moda de: ${d.join(', ')}?`,m,[m+3,m+1,m+2],`El ${m} aparece 3 veces.`)}])();}},
+{id:'varia',area:'est',name:'Variabilidad',tips:['Recorrido = máximo − mínimo.','Variancia: el promedio de las distancias a la media, elevadas al cuadrado.','Desviación estándar = raíz de la variancia. Menor desviación = datos más parejos.'],gen(){
+  return pick([
+  ()=>{const d=Array.from({length:6},()=>R(3,40)),mx=Math.max(...d),mn=Math.min(...d);return Q(`¿Cuál es el recorrido de: ${d.join(', ')}?`,mx-mn,[mx,mx+mn,d[5]-d[0]],`${mx} − ${mn} = ${mx-mn}.`)},
+  ()=>{const s=R(2,9);return Q(`La variancia de unos datos es ${s*s}. ¿Cuál es la desviación estándar?`,s,[s*s,num(s*s/2),2*s],`√${s*s} = ${s}.`)},
+  ()=>{const a=R(2,5),b=a+R(2,6);return Q(`Dos buses tienen el mismo tiempo promedio. La desviación del bus A es ${a} min y la del bus B es ${b} min. ¿Cuál es más puntual o constante?`,'El bus A',['El bus B','Los dos igual','No se puede saber'],'Menor desviación significa tiempos más parejos.',false)}])();}},
+{id:'cajas',area:'est',name:'Gráficas, cajas y coeficiente de variación',tips:['En un diagrama de caja: punta izquierda = mínimo, caja = de Q1 a Q3, raya = mediana, punta derecha = máximo.','La caja guarda aproximadamente el 50 % central de los datos.','Coeficiente de variación = desviación ÷ media × 100. El MENOR es el grupo más homogéneo.'],gen(){
+  return pick([
+  ()=>{const v=[R(5,15)];for(let i=1;i<5;i++)v.push(v[i-1]+R(8,16));const X=n=>10+n*3.6;
+    const svg=`<svg viewBox="0 0 320 80" role="img" aria-label="Diagrama de caja"><g stroke="currentColor" fill="none" stroke-width="2"><path d="M${X(v[0])} 30H${X(v[1])}M${X(v[3])} 30H${X(v[4])}M${X(v[0])} 20v20M${X(v[4])} 20v20"/><rect x="${X(v[1])}" y="12" width="${X(v[3])-X(v[1])}" height="36"/><path d="M${X(v[2])} 12v36"/></g><g fill="currentColor" font-size="12" text-anchor="middle">${v.map((n,i)=>`<text x="${X(n)}" y="${i%2?76:62}">${n}</text>`).join('')}</g></svg>`;
+    const [t,a,why]=pick([['la mediana',v[2],'Es la raya dentro de la caja.'],['el cuartil 1',v[1],'Es el borde izquierdo de la caja.'],['el cuartil 3',v[3],'Es el borde derecho de la caja.'],['el recorrido',v[4]-v[0],`${v[4]} − ${v[0]}.`]]);
+    const q=Q(`Según el diagrama, ¿cuál es ${t}?`,a,[v[2],v[1],v[3],v[4],v[0]],why);q.svg=svg;return q},
+  ()=>{const m1=pick([20,40,50]),m2=pick([20,40,50]),c1=R(1,4)*5;let c2=R(1,4)*5;if(c2===c1)c2+=5;return Q(`Grupo A: media ${m1}, desviación ${num(m1*c1/100)}. Grupo B: media ${m2}, desviación ${num(m2*c2/100)}. ¿Cuál es más homogéneo?`,c1<c2?'Grupo A':'Grupo B',['Grupo A','Grupo B','Son iguales','No se puede saber'],`CV de A = ${c1} %, CV de B = ${c2} %. Gana el menor.`,false)}])();}},
+{id:'proba',area:'est',name:'Probabilidad',tips:['Probabilidad = casos a favor ÷ casos posibles.','Siempre va de 0 (imposible) a 1 (seguro).','La probabilidad de que NO pase = 1 − probabilidad de que pase.'],gen(){
+  return pick([
+  ()=>{const r=R(2,7),v=r+R(1,5),t=r+v;return Q(`En una bolsa hay ${r} bolas rojas y ${v} verdes. ¿Probabilidad de sacar una roja?`,`${r}/${t}`,[`${r}/${v}`,`${v}/${t}`,`1/${t}`],`A favor ${r}, posibles ${t}.`,false)},
+  ()=>{const p=R(1,19)*5;return Q(`La probabilidad de que llueva es ${p} %. ¿Cuál es la de que NO llueva?`,`${100-p} %`,[`${p} %`,'100 %',`${p<50?50-p:p-50} %`,`${p+5} %`],`100 % − ${p} % = ${100-p} %.`,false)},
+  ()=>{const [t,a]=pick([['sacar un 7 en un dado normal de 6 caras','Imposible'],['sacar menos de 7 en un dado normal de 6 caras','Seguro'],['sacar un 3 en un dado normal de 6 caras','Probable pero no seguro']]);return Q(`El evento "${t}" es:`,a,['Imposible','Seguro','Probable pero no seguro'],'Un dado tiene solo los números del 1 al 6.',false)}])();}},
+{id:'decide',area:'est',name:'Decidir con probabilidad',tips:['Convertí todo a porcentaje o decimal para comparar.','La mejor opción es la de mayor probabilidad de lo que querés (o menor de lo que no querés).','No compares solo cantidades: importa la proporción.'],gen(){
+  let a,b,c,d;do{a=R(1,9);b=R(10,20);c=R(1,9);d=R(10,20)}while(Math.abs(a/b-c/d)<.04);
+  return Q(`Rifa A: tenés ${a} números de ${b}. Rifa B: tenés ${c} de ${d}. Los premios son iguales. ¿Cuál te conviene?`,a/b>c/d?'Rifa A':'Rifa B',['Rifa A','Rifa B','Dan lo mismo','No se puede saber'],`A: ${num(a/b*100)} %. B: ${num(c/d*100)} %.`,false);}}
+];
+/* ===== Jefe final ===== */
+const TRI=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]];
+const frac=(a,b)=>a+'/'+b;
+const H={
+circ:()=>{const h=nz(-6,6),k=nz(-6,6),[a,b,r]=pick(TRI.slice(0,3));
+ return pick([
+ ()=>Q(`🎮 En un videojuego, el radar es un círculo. Los puntos ${pt(h-a,k-b)} y ${pt(h+a,k+b)} son extremos de un diámetro. ¿Cuál es la ecuación del radar?`,circ(h,k,r),[circ(-h,-k,r),circ(h,k,2*r),circ(h-a,k-b,r)],`Centro = punto medio ${pt(h,k)}. Radio = distancia del centro a un extremo: √(${a}² + ${b}²) = ${r}.`,false),
+ ()=>{const [t,dx,dy]=pick([['Dentro',a-1,b-1],['Sobre el borde',a,b],['Fuera',a+1,b]]);return Q(`🛹 El borde de un bowl de skate es ${circ(h,k,r)}. Un skater está en ${pt(h+dx*pick([1,-1]),k+dy*pick([1,-1]))}. ¿Dónde está?`,t,['Dentro','Sobre el borde','Fuera','En el centro'],`Distancia² al centro = ${dx*dx+dy*dy}; r² = ${r*r}. Compará: está ${t.toLowerCase()}.`,false)}])();},
+rectas:()=>{const h=nz(-6,6),k=nz(-6,6),r=R(2,7);
+ return pick([
+ ()=>Q(`🛹 Un riel horizontal toca en un solo punto, por ARRIBA, la rampa circular ${circ(h,k,r)}. ¿Cuál es la ecuación del riel?`,`y = ${num(k+r)}`,[`y = ${num(k-r)}`,`x = ${num(h+r)}`,`y = ${num(k+r*r)}`,`y = ${num(k)}`],`Tangente por arriba: y = k + r = ${num(k)} + ${r} = ${num(k+r)}.`,false),
+ ()=>{const m=R(2,4),t=nz(-3,3),x=m*t,y=R(-5,5),b=y+t,l=(s,c)=>`y = ${s}x/${m} ${sg(c)}`;return Q(`🎮 Un láser sigue la recta y = ${m}x + 1. Otro debe ser perpendicular y pasar por ${pt(x,y)}. ¿Cuál es su ecuación?`,l('−',b),[l('',y-t),l('−',y-t),`y = −${m}x ${sg(y+m*x)}`],`Pendiente −1/${m}. Sustituyendo el punto: ${num(y)} = ${num(-t)} + b, entonces b = ${num(b)}.`,false)}])();},
+trasl:()=>{const h=nz(-5,5),k=nz(-5,5),r=R(2,8),a=R(2,6),b=R(2,6),c=R(1,a-1),H2=h+a-c,K=k-b;
+ return Q(`🎮 La zona segura es ${circ(h,k,r)}. Se mueve ${a} a la derecha, luego ${b} hacia abajo y luego ${c} a la izquierda. ¿Cuál es la nueva ecuación?`,circ(H2,K,r),[circ(h+a+c,K,r),circ(H2,k+b,r),circ(-H2,-K,r),circ(H2,K,r+1)],`En x: ${num(h)} + ${a} − ${c} = ${num(H2)}. En y: ${num(k)} − ${b} = ${num(K)}. El radio no cambia.`,false);},
+poli:()=>{const a=R(4,12),b=pick([4,6,8,10]),r=b/2;
+ return pick([
+ ()=>{const v=a*b+3.14*r*r/2;return Q(`🛹 Una pista tiene forma de rectángulo de ${a} m × ${b} m con un semicírculo pegado en un lado de ${b} m. ¿Cuál es su área? (π ≈ 3,14)`,num(v)+' m²',[num(a*b+3.14*r*r)+' m²',num(a*b+3.14*b*b/2)+' m²',num(a*b)+' m²'],`Rectángulo ${a*b} + semicírculo (3,14 × ${r}² ÷ 2 = ${num(3.14*r*r/2)}).`,false)},
+ ()=>{const v=2*a+b+3.14*r;return Q(`🛹 Una pista: rectángulo de ${a} m × ${b} m con un semicírculo en un lado de ${b} m. ¿Cuánto mide su borde completo? (π ≈ 3,14)`,num(v)+' m',[num(v+b)+' m',num(2*a+b+3.14*b)+' m',num(2*a+2*b)+' m'],`Dos lados de ${a}, uno de ${b} y media circunferencia (3,14 × ${r}). El lado tapado NO se cuenta.`,false)},
+ ()=>{const R0=R(3,10),v=3.14*R0*R0-2*R0*R0;return Q(`🎵 De un disco de vinilo de radio ${R0} cm se quita el cuadrado inscrito. ¿Qué área queda? (π ≈ 3,14)`,num(v)+' cm²',[num(3.14*R0*R0-R0*R0)+' cm²',num(3.14*R0*R0-4*R0*R0)+' cm²',num(2*R0*R0)+' cm²'],`Círculo ${num(3.14*R0*R0)} − cuadrado (2r² = ${2*R0*R0}).`,false)}])();},
+transf:()=>{const x=nz(-7,7);let y=nz(-7,7);if(Math.abs(y)===Math.abs(x))y=Math.abs(x)===7?1:Math.abs(x)+1;
+ return pick([
+ ()=>{const d=nz(-5,5);return Q(`🎮 Tu personaje está en ${pt(x,y)}. Se refleja en el eje y, luego rota 90° antihorario respecto al origen y al final se traslada ${d} unidades en x. ¿Dónde queda?`,pt(-y+d,-x),[pt(y+d,-x),pt(-y,-x+d),pt(-y+d,x),pt(y+d,x)],`Reflejo: ${pt(-x,y)}. Rotar 90° antihorario (x; y) → (−y; x): ${pt(-y,-x)}. Trasladar: ${pt(-y+d,-x)}.`,false)},
+ ()=>{const a=nz(-4,4),b=nz(-4,4),k=R(2,3);let px=a+nz(-4,4),py=b+nz(-4,4);return Q(`🎮 Un hechizo hace una homotecia de razón ${k} con centro ${pt(a,b)}. ¿Cuál es la imagen de ${pt(px,py)}?`,pt(a+k*(px-a),b+k*(py-b)),[pt(k*px,k*py),pt(k*(px-a),k*(py-b)),pt(px+k*(px-a),py+k*(py-b)),pt(a+px,b+py)],`Restá el centro, multiplicá por ${k} y volvé a sumar el centro.`,false)}])();},
+cuerpos:()=>{const [a,b,c]=pick(TRI);
+ return pick([
+ ()=>Q(`🎵 Una bola de discoteca de radio ${c} dm se corta a ${a} dm del centro. ¿Cuál es el área del círculo del corte?`,`${b*b}π dm²`,[`${2*b}π dm²`,`${c*c}π dm²`,`${(c-a)**2}π dm²`,`${c*c+a*a}π dm²`],`r² = ${c}² − ${a}² = ${b*b}. Área = πr².`,false),
+ ()=>Q(`🛹 Una esfera decorativa del skatepark se corta a ${a} cm del centro. El borde del corte mide ${2*b}π cm. ¿Cuál es el diámetro de la esfera?`,`${2*c} cm`,[`${c} cm`,`${2*b} cm`,`${2*(a+b)} cm`,`${4*b} cm`],`2πr = ${2*b}π → r = ${b}. R = √(${a}² + ${b}²) = ${c}. Diámetro = ${2*c}.`,false)])();},
+func:()=>pick([
+ ()=>{const p=R(1,5),m=R(2,4),c=p+R(1,5);return Q(`¿Cuál es el dominio máximo de f(x) = √(${m}x − ${m*p}) / (x − ${c})?`,`x ≥ ${p}, con x ≠ ${c}`,[`x > ${c}`,`x ≥ ${p}`,`x ≤ ${p}`,`x ≠ ${c}`],`Dentro de la raíz: ${m}x − ${m*p} ≥ 0 → x ≥ ${p}. Denominador: x ≠ ${c}.`,false)},
+ ()=>{const m=R(2,4),n=nz(-6,6),p=R(2,4),q=nz(-5,5),x=R(2,9),v=m*(p*x+q)+n;return Q(`🎮 El daño es f(x) = ${m}x ${sg(n)} y el nivel del arma g(x) = ${p}x ${sg(q)}. ¿Para qué valor de x se cumple (f∘g)(x) = ${num(v)}?`,x,[x+1,x-1,x+2],`(f∘g)(x) = ${m}(${p}x ${sg(q)}) ${sg(n)}. Igualá a ${num(v)} y despejá: x = ${x}.`)}])(),
+graf:()=>pick([
+ ()=>{const v=R(2,4),c=R(1,5),h=5*v*v+c;return Q(`🛹 La altura (m) de un salto es h(t) = −5t² + ${10*v}t + ${c}. ¿Cuál es la altura máxima?`,h+' m',[v+' m',c+' m',(10*v*v+c)+' m',(h+5)+' m'],`El vértice está en t = ${v}. h(${v}) = ${h}.`,false)},
+ ()=>{const n=pick([100,250,500]),d=R(2,5),k=R(3,5);return Q(`🎵 Una canción tiene ${n} reproducciones y se duplica cada ${d} días. ¿En cuántos días llega a ${n*2**k}?`,d*k,[k,d*2**k,d*(k+1),d*(k-1)],`${n*2**k} ÷ ${n} = ${2**k} = 2^${k}: son ${k} duplicaciones de ${d} días.`)},
+ ()=>{const b=pick([2,3,5]),e=R(2,3),c=R(1,9);return Q(`Resolvé: log base ${b} de (x − ${c}) = ${e}`,b**e+c,[b*e+c,b**e-c,b**e,e**b+c],`x − ${c} = ${b}^${e} = ${b**e} → x = ${b**e+c}.`)}])(),
+probl:()=>pick([
+ ()=>{const g=R(5,9)*1000,v=g+R(4,9)*1000,ng=R(40,90),nv=R(10,35),n=ng+nv;return Q(`🎵 En un concierto se vendieron ${n} entradas: general a ₡${g} y VIP a ₡${v}. Se recaudaron ₡${ng*g+nv*v}. ¿Cuántas VIP se vendieron?`,nv,[ng,nv+5,nv-5],`g + v = ${n} y ${g}g + ${v}v = ${ng*g+nv*v}. Sustituí g = ${n} − v.`)},
+ ()=>{const m=R(3,12),v2=R(2,5)*500,dif=R(1,4)*500,f1=m*dif+1000;return Q(`🎮 Plan A de un juego: ₡${f1} de entrada más ₡${v2} por mes. Plan B: ₡1000 de entrada más ₡${v2+dif} por mes. ¿En cuántos meses cuestan lo mismo?`,m,[m+1,m+2,m-1],`${f1} + ${v2}x = 1000 + ${v2+dif}x → ${dif}x = ${f1-1000} → x = ${m}.`)}])(),
+modelo:()=>{const a=R(2,4),b=R(2,6),kind=R(0,2),f=[x=>a*x+b,x=>a*x*x+b,x=>b*a**x][kind],forms=[`y = ${a}x + ${b}`,`y = ${a}x² + ${b}`,`y = ${b}·${a}ˣ`];
+ return Q(`🎮 Los puntos de un jugador por nivel son:\nNivel x: 1, 2, 3, 4\nPuntos y: ${[1,2,3,4].map(f).join(', ')}\n¿Cuál fórmula los describe?`,forms[kind],[...forms,`y = ${b}x + ${a}`,`y = ${a}·${b}ˣ`],`Probá x = 1, 2 y 3 en la fórmula: deben dar ${f(1)}, ${f(2)} y ${f(3)}.`,false);},
+posic:()=>pick([
+ ()=>{const m=R(70,85),d=R(2,8),e=R(2,8),s=[m-d,m+e,m-e,m-3],x=5*m-s.reduce((a,b)=>a+b,0);return Q(`🎮 En 4 partidas hiciste ${s.join(', ')} puntos. ¿Cuánto necesitás en la quinta para promediar ${m}?`,x,[m,x+5,x-3],`Total necesario: 5 × ${m} = ${5*m}. Menos lo que llevás = ${x}.`)},
+ ()=>{const f=[R(1,6),R(1,6),R(1,6)],n=f[0]+f[1]+f[2],s=f[0]+2*f[1]+3*f[2];return Q(`🛹 Trucos logrados por intento:\n1 truco: ${f[0]} skaters\n2 trucos: ${f[1]} skaters\n3 trucos: ${f[2]} skaters\n¿Cuál es la media? (2 decimales)`,num(s/n),[num(2+(f[0]===f[2]?.5:0)),num(n/3),num(s/3),num(s/n+.25)],`(1×${f[0]} + 2×${f[1]} + 3×${f[2]}) ÷ ${n} = ${s} ÷ ${n}.`,false)}])(),
+varia:()=>{const m=R(10,30),k=R(1,4),d=shuf([-3,-1,0,1,3]).map(x=>m+x*k),[t,a,w]=pick([['la variancia',4*k*k,[2*k,20*k*k,5*k*k]],['la desviación estándar',2*k,[4*k*k,8*k,k]]]);
+ return Q(`🎵 Duración (en decenas de segundos) de 5 canciones: ${d.join(', ')}. ¿Cuál es ${t} (poblacional)?`,a,w,`Media = ${m}. Cuadrados de las distancias suman ${20*k*k}; ÷ 5 = ${4*k*k} (variancia). Desviación = ${2*k}.`);},
+cajas:()=>pick([
+ ()=>{const n=pick([40,80,120,200]),[t,p]=pick([['más que el cuartil 1',75],['menos que la mediana',50],['más que el cuartil 3',25],['entre el cuartil 1 y el cuartil 3',50]]);return Q(`🛹 Se midió la altura de ollie de ${n} skaters y se hizo un diagrama de caja. Aproximadamente, ¿cuántos saltan ${t}?`,n*p/100,[n/4,n/2,n*3/4,n],`Cada tramo del diagrama tiene cerca del 25 %. Aquí es ${p} % de ${n}.`)},
+ ()=>{const sd=R(2,6),m=pick([20,25,40,50]);return Q(`🎮 Tus puntajes tienen media ${m} y variancia ${sd*sd}. ¿Cuál es el coeficiente de variación?`,num(sd/m*100)+' %',[num(sd*sd/m*100)+' %',num(m/sd)+' %',num(sd)+' %'],`Primero la desviación: √${sd*sd} = ${sd}. CV = ${sd} ÷ ${m} × 100.`,false)}])(),
+proba:()=>pick([
+ ()=>{const r=R(3,7),t=r+R(3,8);return Q(`🎵 Una playlist tiene ${t} canciones y ${r} son de rock. Suenan 2 al azar sin repetir. ¿Probabilidad de que las dos sean de rock?`,frac(r*(r-1),t*(t-1)),[frac(r*r,t*t),frac(r*(r-1),t*t),frac(2*r-1,2*t-1),frac(r,t)],`Primera: ${r}/${t}. Segunda: ${r-1}/${t-1}. Se multiplican.`,false)},
+ ()=>{const s=R(4,10),n=6-Math.abs(s-7);return Q(`🎮 Atacás con 2 dados. ¿Probabilidad de que sumen exactamente ${s}?`,frac(n,36),[frac(n,12),frac(1,11),frac(n+1,36),frac(n-1,36)],`Hay 36 resultados y ${n} suman ${s}.`,false)}])(),
+decide:()=>{let p,x,q,y;do{p=R(1,9)*10;q=R(1,9)*10;x=R(2,20)*50;y=R(2,20)*50}while(p===q||Math.abs(p*x-q*y)<1000||(p-q)*(p*x-q*y)>0&&Math.random()<.7);
+ return Q(`🎮 Cofre A: ${p} % de ganar ${x} monedas. Cofre B: ${q} % de ganar ${y} monedas (si no, nada). Si abrís muchos, ¿cuál da más monedas en promedio?`,p*x>q*y?'Cofre A':'Cofre B',['Cofre A','Cofre B','Dan lo mismo','No se puede saber'],`Valor esperado A: ${p*x/100}. B: ${q*y/100}. No siempre gana el de mayor probabilidad.`,false);}
+};
+const PRO={circ:'Punto y círculo: calculá (x − h)² + (y − k)². Menor que r²: dentro. Igual: en el borde. Mayor: fuera.',trasl:'Varios movimientos: sumá todos los de x por un lado y todos los de y por otro.',poli:'Círculo: área πr², borde 2πr. En figuras compuestas, partí en piezas.',transf:'Rotar 90° antihorario: (x; y) → (−y; x). Homotecia con centro C: P′ = C + k(P − C).',cuerpos:'El corte de la esfera tiene área πr² y borde 2πr.',varia:'Variancia paso a paso: media → restar → elevar al cuadrado → promediar.',proba:'Sin repetir: en la segunda sacada hay un caso menos. Multiplicá las dos probabilidades.',decide:'Valor esperado = probabilidad × premio.'};
+T.forEach(t=>{if(PRO[t.id])t.tips.push('⚔️ Para el jefe final: '+PRO[t.id])});
+const AREAS={geo:'Geometría',alg:'Relaciones y álgebra',est:'Estadística y probabilidad'};
+const KEY='puramate';
+let S={name:'',xp:0,day:'',streak:0,t:{},sim:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const stat=id=>S.t[id]||(S.t[id]={last:[]});
+const mastery=id=>{const l=(S.t[id]||{last:[]}).last;return Math.round(l.filter(Boolean).length/8*100)};
+const today=(off=0)=>{const d=new Date(Date.now()+off*864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function show(html){app.innerHTML=html;window.scrollTo(0,0)}
+function on(id,fn){const el=document.getElementById(id);if(el)el.onclick=fn}
+
+/* ===== Cómo se resuelve ===== */
+const G={
+circ:['Una circunferencia son todos los puntos que están a la misma distancia (radio r) de un centro (h; k).\nFórmula: (x − h)² + (y − k)² = r²',
+ [['¿Centro y radio de (x − 2)² + (y + 5)² = 49?',['Lo que acompaña a x, con signo contrario: h = 2.','Lo que acompaña a y, con signo contrario: k = −5.','r² = 49, así que r = 7.','Centro (2; −5), radio 7.']],
+  ['Los extremos de un diámetro son (1; 2) y (7; 10). Hallá la ecuación.',['El centro es el punto medio: ((1+7)/2; (2+10)/2) = (4; 6).','Radio = distancia del centro a (7; 10): √(3² + 4²) = 5.','Ecuación: (x − 4)² + (y − 6)² = 25.']]]],
+rectas:['Compará la distancia d del centro a la recta con el radio r: menor es secante, igual es tangente, mayor es exterior.\nParalelas: misma pendiente. Perpendiculares: m₁ · m₂ = −1.',
+ [['Circunferencia con centro (1; 2) y radio 3. ¿Cómo es la recta y = 5?',['La recta es horizontal, así que d = |5 − 2| = 3.','d es igual al radio.','La recta es tangente.']],
+  ['Recta perpendicular a y = 2x + 1 que pase por (4; 3).',['Pendiente perpendicular: −1/2.','Planteá y = −x/2 + b.','Sustituí (4; 3): 3 = −2 + b, entonces b = 5.','y = −x/2 + 5.']]]],
+trasl:['Trasladar es deslizar la figura. Solo cambia el centro; el radio queda igual.\nDerecha: x suma. Izquierda: x resta. Arriba: y suma. Abajo: y resta.',
+ [['Mové (x − 1)² + (y + 2)² = 9 tres a la izquierda y cuatro hacia arriba.',['Centro original: (1; −2).','x: 1 − 3 = −2.','y: −2 + 4 = 2.','Nueva: (x + 2)² + (y − 2)² = 9.']]]],
+poli:['Perímetro: suma del borde.\nRectángulo: área = base × altura.\nPolígono regular: área = perímetro × apotema ÷ 2.\nCírculo: área = πr², borde = 2πr.',
+ [['Rectángulo de 10 × 6 con un semicírculo en un lado de 6. Área (π ≈ 3,14).',['Rectángulo: 10 × 6 = 60.','Radio del semicírculo: 6 ÷ 2 = 3.','Semicírculo: 3,14 × 3² ÷ 2 = 14,13.','Total: 74,13.']],
+  ['Cuadrado inscrito en un círculo de radio 5. ¿Área?',['La diagonal del cuadrado es el diámetro: 10.','Área = diagonal² ÷ 2 = 50.']]]],
+transf:['Reflejar en eje x: (x; −y). En eje y: (−x; y).\nRotar 90° antihorario: (−y; x). Rotar 180°: (−x; −y).\nTrasladar: sumar. Homotecia con centro C: C + k(P − C).',
+ [['Reflejá (3; 5) en el eje y, y luego rotá 90° antihorario.',['Reflejo en y: (−3; 5).','Rotar: (x; y) → (−y; x).','Resultado: (−5; −3).']],
+  ['Homotecia de razón 3, centro (1; 1), al punto (2; 4).',['Restá el centro: (1; 3).','Multiplicá por 3: (3; 9).','Sumá el centro: (4; 10).']]]],
+cuerpos:['Al cortar una esfera sale un círculo. Se forma un triángulo rectángulo: R² = d² + r²\n(R: radio de la esfera, d: distancia del centro al corte, r: radio del círculo).',
+ [['Esfera de radio 10 cortada a 6 del centro. ¿Área del corte?',['r² = 10² − 6² = 64.','r = 8.','Área = π · 8² = 64π.']]]],
+func:['f(x) significa: meté x en la máquina.\nDominio: lo que se puede meter (no dividir entre 0; dentro de una raíz cuadrada, nada negativo).\n(f∘g)(x) = f(g(x)): primero g.\nInversa: deshace lo que hizo f.',
+ [['Dominio de √(x − 2) / (x − 5).',['Raíz: x − 2 ≥ 0, entonces x ≥ 2.','Denominador: x ≠ 5.','Dominio: x ≥ 2, con x ≠ 5.']],
+  ['f(x) = 3x − 4. Hallá la inversa.',['Escribí y = 3x − 4.','Despejá x: x = (y + 4) / 3.','Cambiá letras: la inversa es (x + 4) / 3.']]]],
+graf:['Lineal: y = mx + b, con m = (y₂ − y₁)/(x₂ − x₁).\nCuadrática: vértice en x = −b/(2a).\nExponencial aˣ: crece si a > 1.\nlogₐ(b) = c significa aᶜ = b.',
+ [['Altura máxima de h(t) = −5t² + 20t + 1.',['a = −5, b = 20.','t = −20 / (2 · −5) = 2.','h(2) = −20 + 40 + 1 = 21.']],
+  ['Resolvé log₂(x − 3) = 4.',['Pasalo a potencia: x − 3 = 2⁴.','x − 3 = 16.','x = 19.']]]],
+probl:['1. Nombrá las incógnitas.\n2. Una ecuación por cada dato.\n3. Resolvé por sustitución o resta.\n4. Comprobá.',
+ [['50 entradas: general ₡2000, VIP ₡5000. Total ₡130 000. ¿Cuántas VIP?',['g + v = 50 y 2000g + 5000v = 130000.','g = 50 − v.','100000 − 2000v + 5000v = 130000.','3000v = 30000, v = 10.','Comprobación: 40·2000 + 10·5000 = 130000 ✓']]]],
+modelo:['Mirá cómo cambia y cuando x sube de 1 en 1:\nSuma constante: lineal.\nMultiplica constante: exponencial.\nLas diferencias suben parejo: cuadrático.\nSi x se multiplica y y solo suma: logarítmico.',
+ [['x: 1, 2, 3, 4. y: 5, 8, 13, 20.',['Diferencias: 3, 5, 7.','No son iguales, así que no es lineal.','Las diferencias suben de 2 en 2: cuadrático.','Fórmula: y = x² + 4.']]]],
+posic:['Primero ORDENÁ.\nMedia: suma ÷ cantidad. Mediana: la del centro. Moda: la más repetida. Q1 y Q3: medianas de cada mitad.',
+ [['Datos: 7, 3, 9, 3, 8, 5, 14.',['Ordenados: 3, 3, 5, 7, 8, 9, 14.','Moda: 3. Mediana: 7.','Q1: 3. Q3: 9.','Media: 49 ÷ 7 = 7.']]]],
+varia:['Recorrido = máximo − mínimo.\nVariancia poblacional: promedio de (dato − media)².\nDesviación = √variancia. Más pequeña = más parejo.',
+ [['Variancia y desviación de 4, 6, 8, 10, 12.',['Media: 40 ÷ 5 = 8.','Distancias: −4, −2, 0, 2, 4.','Cuadrados: 16, 4, 0, 4, 16. Suman 40.','Variancia: 40 ÷ 5 = 8.','Desviación: √8 ≈ 2,83.']]]],
+cajas:['Diagrama de caja: mínimo, Q1, mediana, Q3, máximo. Cada tramo tiene cerca del 25 % de los datos.\nCoeficiente de variación = desviación ÷ media × 100.',
+ [['100 datos en un diagrama de caja. ¿Cuántos están sobre Q1?',['Bajo Q1 hay cerca del 25 %.','Sobre Q1 queda el 75 %.','Unos 75 datos.']],
+  ['Media 50, variancia 25. ¿CV?',['Desviación: √25 = 5.','CV = 5 ÷ 50 × 100 = 10 %.']]]],
+proba:['Probabilidad = casos a favor ÷ casos posibles.\nNo ocurre: 1 − P.\nDos cosas seguidas: se multiplican. Sin repetir, en la segunda hay un caso menos.',
+ [['10 canciones, 4 de pop. Suenan 2 sin repetir. ¿Ambas pop?',['Primera: 4/10.','Segunda: 3/9.','4/10 × 3/9 = 12/90 = 2/15.']],
+  ['¿Probabilidad de sumar 7 con dos dados?',['Posibles: 6 × 6 = 36.','A favor: 1+6, 2+5, 3+4, 4+3, 5+2, 6+1 son 6.','6/36 = 1/6.']]]],
+decide:['Pasá las opciones a la misma medida y compará.\nValor esperado = probabilidad × premio: lo que ganás en promedio si repetís muchas veces.',
+ [['Cofre A: 50 % de 200 monedas. Cofre B: 20 % de 600.',['A: 0,5 × 200 = 100.','B: 0,2 × 600 = 120.','En promedio conviene B, aunque sale menos veces.']]]]
+};
+function guideList(){
+  show(`<button id="back">← Inicio</button><h1>📘 Cómo se resuelve</h1><p class="mut">Elegí un tema para repasar.</p>
+  ${Object.entries(AREAS).map(([a,n])=>`<h2>${n}</h2>${T.filter(t=>t.area===a).map(t=>`<button class="topic" data-g="${t.id}" style="border-left-color:var(--${a})">${t.name}</button>`).join('')}`).join('')}`);
+  on('back',home);
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>guide(T.find(t=>t.id===b.dataset.g)));
+}
+function guide(t){
+  const [idea,ex]=G[t.id];
+  show(`<button id="back">← Temas</button><h1>${t.name}</h1><div class="card" style="white-space:pre-line">${idea}</div>
+  ${ex.map(([q,steps],i)=>`<div class="card"><b>Ejemplo ${i+1}</b><p>${q}</p><p class="mut">Pensalo primero y después destapá los pasos.</p><ol>${steps.map(s=>`<li hidden>${s}</li>`).join('')}</ol><button class="ghost" data-s>Ver paso 1</button></div>`).join('')}
+  <button class="btn" id="try">Ahora probá vos</button>`);
+  on('back',guideList);on('try',()=>lesson(t));
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+    const hid=b.parentNode.querySelectorAll('li[hidden]');hid[0].hidden=false;
+    if(hid.length===1)b.remove();else b.textContent='Ver siguiente paso';
+  });
+}
+function home(){
+  const streak=(S.day===today()||S.day===today(-1))?S.streak:0;
+  const total=Math.round(T.reduce((s,t)=>s+mastery(t.id),0)/T.length);
+  show(`<h1>Pura Mate${S.name?', '+esc(S.name):''}</h1>
+  ${S.name?'':'<div class="card"><label for="nm">¿Cómo te llamás?</label><p><input id="nm" style="width:100%;font:inherit;padding:10px"></p><button class="btn" id="oknm">Guardar</button></div>'}
+  <div class="stats"><div class="stat"><b>${S.xp}</b>puntos</div><div class="stat"><b>${streak}</b>días seguidos</div><div class="stat"><b>${total}%</b>dominado</div></div>
+  <button class="btn" id="mix">Reto rápido (5 min): lo que más te cuesta</button>
+  <button class="ghost" id="gd">📘 Cómo se resuelve (explicaciones)</button>
+  <button class="ghost" id="sim">Simulacro corto (20 preguntas)</button>
+  ${S.sim.length?`<p class="mut">Últimos simulacros: ${S.sim.slice(-4).map(n=>n+'%').join(' · ')}</p>`:''}
+  ${Object.entries(AREAS).map(([a,n])=>`<h2>${n}</h2>${T.filter(t=>t.area===a).map(t=>`<button class="topic" data-t="${t.id}" style="border-left-color:var(--${a})"><span>${t.name}<span class="bar" style="display:block;width:160px"><i style="display:block;width:${mastery(t.id)}%"></i></span></span><b>${mastery(t.id)>=75?'★':mastery(t.id)+'%'}</b></button>`).join('')}`).join('')}
+  <p class="mut">Basado en la tabla de especificaciones del MEP, convocatoria 01-2026. El ★ se gana venciendo al jefe final. Tené a mano papel, lápiz y calculadora para aprender; después probá sin ella.</p>`);
+  on('oknm',()=>{S.name=document.getElementById('nm').value.trim().slice(0,20);save();home()});
+  on('mix',()=>{const weak=shuf(T).sort((a,b)=>mastery(a.id)-mastery(b.id)).slice(0,4);run([0,1,2,3,4,5,6,7].map(i=>weak[i%4]),'Reto rápido')});
+  on('gd',guideList);
+  on('sim',()=>{const some=(a,n)=>{const l=shuf(T.filter(t=>t.area===a));return Array.from({length:n},(_,i)=>l[i%l.length])};run(shuf([...some('geo',7),...some('alg',7),...some('est',6)]),'Simulacro',true)});
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>lesson(T.find(t=>t.id===b.dataset.t)));
+}
+
+function lesson(t){
+  let i=0;
+  const step=()=>{
+    show(`<button id="back">← Inicio</button><h1>${t.name}</h1><p class="mut">Truco ${i+1} de ${t.tips.length}</p><div class="card big">${t.tips[i]}</div>
+    <button class="btn" id="next">${i<t.tips.length-1?'Siguiente truco':'⚔️ Jefe final'}</button>
+    ${t.demo?'<button class="ghost" id="demo">Jugar con la gráfica</button>':''}
+    <button class="ghost" id="warm">Calentamiento (fácil)</button>
+    <button class="ghost" id="how">📘 Ver ejemplos resueltos</button>
+    <button class="ghost" id="skip">Ir directo al jefe final ⚔️</button>`);
+    const go=()=>run(Array(6).fill(t),'⚔️ '+t.name);
+  const warm=()=>run(Array(4).fill(t),'Calentamiento',false,true);
+    on('back',home);on('next',()=>{if(++i<t.tips.length)step();else go()});on('skip',go);on('warm',warm);on('how',()=>guide(t));on('demo',()=>demo(t));
+  };step();
+}
+
+function demo(t){
+  const C=t.demo==='circle';
+  const sl=C?[['h',-5,5,1],['k',-5,5,-1],['r',1,6,3]]:[['a',-3,3,1],['b',-6,6,0],['c',-6,6,-2]];
+  show(`<button id="back">← Volver</button><h1>Mové y mirá qué pasa</h1><div class="card"><p class="mono" id="eq"></p><svg id="g" viewBox="0 0 300 300" role="img" aria-label="Gráfica interactiva"></svg>
+  ${sl.map(([n,a,b,v])=>`<label>${n} = <b id="v${n}"></b><input type="range" id="${n}" min="${a}" max="${b}" value="${v}"></label>`).join('')}</div>`);
+  on('back',()=>lesson(t));
+  const draw=()=>{
+    const v=sl.map(([n])=>{const x=+document.getElementById(n).value;document.getElementById('v'+n).textContent=num(x);return x});
+    const X=x=>150+x*15,Y=y=>150-y*15;let grid='';
+    for(let i=-10;i<=10;i++)grid+=`<path d="M${X(i)} 0V300M0 ${Y(i)}H300" stroke="currentColor" opacity="${i?.1:.6}"/>`;
+    let shape,eq;
+    if(C){const [h,k,r]=v;shape=`<circle cx="${X(h)}" cy="${Y(k)}" r="${r*15}" fill="none" stroke="var(--pri)" stroke-width="3"/><circle cx="${X(h)}" cy="${Y(k)}" r="4" fill="var(--pri)"/>`;eq=circ(h,k,r)}
+    else{const [a,b,c]=v;let d='';for(let x=-10;x<=10;x+=.25){const y=Math.max(-40,Math.min(40,a*x*x+b*x+c));d+=(d?'L':'M')+X(x)+' '+Y(y)}shape=`<path d="${d}" fill="none" stroke="var(--pri)" stroke-width="3"/>`;eq=`f(x) = ${num(a)}x² ${sg(b)}x ${sg(c)}`+(a?'':'  (¡ya es una recta!)')}
+    document.getElementById('g').innerHTML=grid+shape;document.getElementById('eq').textContent=eq;
+  };
+  sl.forEach(([n])=>document.getElementById(n).oninput=draw);draw();
+}
+
+function run(list,title,exam,easy){
+  let i=0,good=0,combo=0;const missed=[];
+  const ask=()=>{
+    if(i>=list.length)return end();
+    const t=list[i],q=easy?t.gen():H[t.id]();
+    show(`<button id="back">← Salir</button><p class="mut">${title} · ${i+1} de ${list.length}${combo>1?' · racha x'+combo:''}</p><div class="bar"><i style="width:${i/list.length*100}%"></i></div>
+    <div class="card"><p class="big">${esc(q.q)}</p>${q.svg||''}</div>
+    <div>${q.o.map((o,n)=>`<button class="opt" data-n="${n}"><b>${'ABCD'[n]})</b> ${esc(o)}</button>`).join('')}</div><div id="fb" aria-live="polite"></div>`);
+    on('back',home);
+    const btns=[...app.querySelectorAll('.opt')];
+    btns.forEach((b,n)=>b.onclick=()=>{
+      const ok=q.o[n]===q.a;btns.forEach((x,m)=>{x.disabled=true;if(!exam&&q.o[m]===q.a)x.classList.add('good')});
+      const st=stat(t.id);if(!easy)st.last=[...st.last,ok].slice(-8);
+      if(ok){good++;combo++;S.xp+=10+Math.min(combo,5)*2}else{combo=0;missed.push({t,q})}
+      if(S.day!==today()){S.streak=S.day===today(-1)?S.streak+1:1;S.day=today()}
+      save();i++;
+      if(exam)return ask();
+      if(!ok)b.classList.add('wrong');
+      const fb=document.getElementById('fb');
+      fb.innerHTML=`<div class="fb ${ok?'good':'wrong'}"><b>${ok?pick(['¡Pura vida!','¡Eso!','¡Tuanis!','¡Qué nivel!']):'Casi. Mirá cómo sale:'}</b><br>${esc(q.e)}</div><button class="btn" id="nx">Siguiente</button>`;
+      on('nx',ask);document.getElementById('nx').scrollIntoView({block:'nearest'});
+    });
+  };
+  const end=()=>{
+    const pct=Math.round(good/list.length*100);if(exam){S.sim.push(pct);save()}
+    show(`<h1>${pct>=80?'¡Excelente!':pct>=60?'¡Vas bien!':'Buen intento, así se aprende'}</h1><div class="card big">${good} de ${list.length} correctas (${pct}%)</div>
+    ${missed.length?'<h2>Para repasar</h2>'+missed.map(m=>`<div class="card"><b>${m.t.name}</b><p style="white-space:pre-line">${esc(m.q.q)}</p>${m.q.svg||''}<p>Respuesta: <b>${esc(m.q.a)}</b></p><p class="mut">${esc(m.q.e)}</p></div>`).join(''):''}
+    <button class="btn" id="home">Volver al inicio</button>`);
+    on('home',home);
+  };
+  ask();
+}
+home();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
