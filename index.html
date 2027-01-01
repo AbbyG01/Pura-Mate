@@ -509,7 +509,7 @@ function home(){
   on('mix',()=>{const weak=shuf(T).sort((a,b)=>mastery(a.id)-mastery(b.id)).slice(0,4);run([0,1,2,3,4,5,6,7].map(i=>weak[i%4]),'Reto rápido')});
   on('gd',guideList);
   on('sim',()=>{const some=(a,n)=>{const l=shuf(T.filter(t=>t.area===a));return Array.from({length:n},(_,i)=>l[i%l.length])};run(shuf([...some('geo',7),...some('alg',7),...some('est',6)]),'Simulacro',true)});
-  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>lesson(T.find(t=>t.id===app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=T.find(x=>x.id===b.dataset.t);if(t&&(t.id==='circ'||/circunfer/i.test(t.name||''))){abrirMenuCircunferencia(()=>home());}else{lesson(t);}})
+app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=T.find(x=>x.id===b.dataset.t);if(t&&(t.id==='circ'||/circunfer/i.test(t.name||''))){abrirMenuCircunferencia(()=>home());}else{lesson(t);}});
 }
 
 function lesson(t){
