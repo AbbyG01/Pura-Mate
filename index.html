@@ -313,23 +313,742 @@ function guide(t){
     if(hid.length===1)b.remove();else b.textContent='Ver siguiente paso';
   });
 }
+const MEP_CATALOG = {
+  geo_analitica: {
+    area: 'geo',
+    titulo: 'Geometría Analítica',
+    fallbackId: 'circ',
+    playlistUrl: 'https://www.youtube.com/playlist?list=PLeySRPnY35dEqa7TokZvU6AqPL0n246JA',
+    subtemas: [
+      { bloqueMEP: 'Circunferencia', titulo: 'Representación gráfica y algebraica', resumen: 'Identifica centro (h; k) y radio r desde (x − h)² + (y − k)² = r² y lee su gráfica.', videoTitulo: 'Ecuación de la circunferencia', youtubeUrl: '', miniQuizCount: 5, genId: 'circ' },
+      { bloqueMEP: 'Traslaciones', titulo: 'Traslación de circunferencias', resumen: 'Aplica traslaciones al centro sin cambiar el radio; identifica ecuación o gráfica.', videoTitulo: 'Traslación de circunferencias', youtubeUrl: '', miniQuizCount: 5, genId: 'trasl' },
+      { bloqueMEP: 'Posiciones relativas', titulo: 'Puntos, rectas, paralelas, perpendiculares y tangente', resumen: 'Ubica puntos (interior/exterior), clasifica rectas (secante, tangente, exterior) y usa tangente ⊥ radio.', videoTitulo: 'Posiciones relativas y rectas', youtubeUrl: '', miniQuizCount: 5, genId: 'rectas' }
+    ]
+  },
+  poligonos: {
+    area: 'geo',
+    titulo: 'Polígonos',
+    fallbackId: 'poli',
+    playlistUrl: 'https://www.youtube.com/playlist?list=PLeySRPnY35dEHRD4tjlY_GULJ-MU-8tIx',
+    subtemas: [
+      { bloqueMEP: 'Polígonos regulares', titulo: 'Lado, radio, apotema, ángulos y diagonales', resumen: 'Calcula elementos de polígonos regulares (ángulo central, interno, externo y diagonales).', videoTitulo: 'Elementos de polígonos regulares', youtubeUrl: '', miniQuizCount: 5, genId: 'poli' },
+      { bloqueMEP: 'Áreas y perímetros', titulo: 'Regulares, no regulares y coordenadas', resumen: 'Resuelve áreas y perímetros de polígonos regulares, no regulares y figuras planas en coordenadas.', videoTitulo: 'Áreas y perímetros en el plano', youtubeUrl: '', miniQuizCount: 5, genId: 'poli' }
+    ]
+  },
+  visual_espacial: {
+    area: 'geo',
+    titulo: 'Visualización espacial',
+    fallbackId: 'cuerpos',
+    playlistUrl: 'https://www.youtube.com/playlist?list=PLeySRPnY35dH7FRomUY4UhhFJ-AMNin_5',
+    subtemas: [
+      { bloqueMEP: 'Cilindro circular recto', titulo: 'Bases, altura, superficie lateral, radio y diámetro', resumen: 'Reconoce los elementos principales de un cilindro circular recto en contextos.', videoTitulo: 'Partes del cilindro circular recto', youtubeUrl: '', miniQuizCount: 5, genId: 'cuerpos' },
+      { bloqueMEP: 'Secciones planas', titulo: 'Cortes en esfera y cilindro', resumen: 'Determina figuras y medidas de secciones planas (R² = d² + r²).', videoTitulo: 'Cortes planos en esfera y cilindro', youtubeUrl: '', miniQuizCount: 5, genId: 'cuerpos' },
+      { bloqueMEP: 'Cónicas', titulo: 'Reconocimiento de elipses', resumen: 'Identifica elipses en representaciones gráficas y situaciones reales.', videoTitulo: 'Cómo reconocer una elipse', youtubeUrl: '', miniQuizCount: 5, genId: 'cuerpos' }
+    ]
+  },
+  transf_plano: {
+    area: 'geo',
+    titulo: 'Transformaciones en el plano',
+    fallbackId: 'transf',
+    playlistUrl: 'https://www.youtube.com/playlist?list=PLeySRPnY35dHT7Suy_PI8VmNj8L7ZUSWa',
+    subtemas: [
+      { bloqueMEP: 'Simetría', titulo: 'Ejes de simetría, simetría axial y homólogos', resumen: 'Ubica ejes de simetría e identifica elementos homólogos en figuras.', videoTitulo: 'Simetría axial y elementos homólogos', youtubeUrl: '', miniQuizCount: 5, genId: 'transf' },
+      { bloqueMEP: 'Transformaciones e invariantes', titulo: 'Traslación, reflexión, rotación y homotecia', resumen: 'Calcula puntos imagen y reconoce qué elementos se mantienen invariantes.', videoTitulo: 'Transformaciones en el plano', youtubeUrl: '', miniQuizCount: 5, genId: 'transf' }
+    ]
+  },
+  conj_num: {
+    area: 'alg',
+    titulo: 'Conjuntos numéricos',
+    fallbackId: 'func',
+    playlistUrl: 'https://www.youtube.com/playlist?list=PLeySRPnY35dHACeGz_7oiU5Wo11AUt964',
+    subtemas: [
+      { bloqueMEP: 'Operaciones y relaciones', titulo: 'Unión, intersección, pertenencia, subconjunto y complemento', resumen: 'Resuelve relaciones entre conjuntos numéricos y operaciones básicas.', videoTitulo: 'Operaciones con conjuntos numéricos', youtubeUrl: '', miniQuizCount: 5, genId: 'func' },
+      { bloqueMEP: 'Intervalos', titulo: 'Representación y operaciones con intervalos', resumen: 'Interpreta intervalos cerrados, abiertos y semiabiertos en la recta real.', videoTitulo: 'Intervalos numéricos', youtubeUrl: '', miniQuizCount: 5, genId: 'func' }
+    ]
+  },
+  funciones: {
+    area: 'alg',
+    titulo: 'Funciones',
+    fallbackId: 'func',
+    playlistUrl: 'https://www.youtube.com/playlist?list=PLeySRPnY35dGfEuNGbQmymhiQF4oTUIMb',
+    subtemas: [
+      { bloqueMEP: 'Análisis y composición', titulo: 'Dominio, ámbito, imagen, preimagen, inyectividad y (f∘g)', resumen: 'Evalúa relaciones tabulares, gráficas y simbólicas; calcula composiciones y condiciones.', videoTitulo: 'Análisis y composición de funciones', youtubeUrl: '', miniQuizCount: 5, genId: 'func' },
+      { bloqueMEP: 'Lineal, cuadrática y sistemas', titulo: 'Pendiente, intersecciones, vértice, modelos y sistemas 2×2', resumen: 'Analiza rectas, parábolas, tipos de solución en sistemas y modelos matemáticos.', videoTitulo: 'Función lineal, cuadrática y sistemas', youtubeUrl: '', miniQuizCount: 5, genId: 'graf' }
+    ]
+  },
+  func_inversas: {
+    area: 'alg',
+    titulo: 'Funciones inversas',
+    fallbackId: 'func',
+    playlistUrl: 'https://www.youtube.com/playlist?list=PLeySRPnY35dGfEuNGbQmymhiQF4oTUIMb',
+    subtemas: [
+      { bloqueMEP: 'Inversa lineal y raíz cuadrada', titulo: 'Condiciones, gráfica y criterio inverso', resumen: 'Determina cuándo existe inversa e identifica la inversa de funciones lineales y raíz cuadrada.', videoTitulo: 'Funciones inversas', youtubeUrl: '', miniQuizCount: 5, genId: 'func' },
+      { bloqueMEP: 'Transformaciones de f(x) = a√(x+b)+c', titulo: 'Homotecia, traslación y reflexión', resumen: 'Reconoce cómo cambian la gráfica y el criterio de la función raíz cuadrada.', videoTitulo: 'Transformaciones de raíz cuadrada', youtubeUrl: '', miniQuizCount: 5, genId: 'graf' }
+    ]
+  },
+  func_exp: {
+    area: 'alg',
+    titulo: 'Funciones exponenciales',
+    fallbackId: 'graf',
+    playlistUrl: 'https://www.youtube.com/playlist?list=PLeySRPnY35dGfEuNGbQmymhiQF4oTUIMb',
+    subtemas: [
+      { bloqueMEP: 'Función aˣ y modelos', titulo: 'Crecimiento, decrecimiento y situaciones reales', resumen: 'Identifica propiedades y modelos exponenciales en tablas, gráficas y contextos.', videoTitulo: 'Función exponencial', youtubeUrl: '', miniQuizCount: 5, genId: 'modelo' },
+      { bloqueMEP: 'Ecuaciones exponenciales', titulo: 'Resolución con logaritmos y criterios', resumen: 'Resuelve ecuaciones exponenciales aplicadas a problemas del MEP.', videoTitulo: 'Ecuaciones exponenciales', youtubeUrl: '', miniQuizCount: 5, genId: 'graf' }
+    ]
+  },
+  func_log: {
+    area: 'alg',
+    titulo: 'Funciones logarítmicas',
+    fallbackId: 'graf',
+    playlistUrl: 'https://www.youtube.com/playlist?list=PLeySRPnY35dGfEuNGbQmymhiQF4oTUIMb',
+    subtemas: [
+      { bloqueMEP: 'Relación inversa y log x', titulo: 'Dominio, gráfica y propiedades', resumen: 'Relaciona logaritmos con exponenciales y simplifica expresiones con propiedades.', videoTitulo: 'Propiedades de logaritmos', youtubeUrl: '', miniQuizCount: 5, genId: 'graf' },
+      { bloqueMEP: 'Ecuaciones logarítmicas', titulo: 'Resolución y modelos en contexto', resumen: 'Despeja incógnitas en ecuaciones logarítmicas y valida soluciones.', videoTitulo: 'Ecuaciones logarítmicas', youtubeUrl: '', miniQuizCount: 5, genId: 'modelo' }
+    ]
+  },
+  med_posicion: {
+    area: 'est',
+    titulo: 'Medidas de posición',
+    fallbackId: 'posic',
+    playlistUrl: 'https://www.youtube.com/playlist?list=PLeySRPnY35dG_Wo7ngNsT60lvahhW8UQy',
+    subtemas: [
+      { bloqueMEP: 'Posición y extremos', titulo: 'Moda, media, mediana, cuartiles, máximo y mínimo', resumen: 'Interpreta medidas de posición en representaciones tabulares y gráficas.', videoTitulo: 'Medidas de posición', youtubeUrl: '', miniQuizCount: 5, genId: 'posic' },
+      { bloqueMEP: 'Asimetría', titulo: 'Ubicación aproximada según la distribución', resumen: 'Compara media, mediana y moda para identificar asimetría.', videoTitulo: 'Asimetría en estadística', youtubeUrl: '', miniQuizCount: 5, genId: 'cajas' }
+    ]
+  },
+  media_pond: {
+    area: 'est',
+    titulo: 'Media aritmética ponderada',
+    fallbackId: 'posic',
+    playlistUrl: '',
+    subtemas: [
+      { bloqueMEP: 'Pesos relativos', titulo: 'Grupos con distinta ponderación', resumen: 'Calcula promedios ponderados cuando cada rubro o grupo pesa distinto.', videoTitulo: 'Media ponderada', youtubeUrl: '', miniQuizCount: 5, genId: 'posic' },
+      { bloqueMEP: 'Datos agrupados', titulo: 'Distribución de frecuencias', resumen: 'Estima la media aritmética ponderada a partir de tablas de frecuencias.', videoTitulo: 'Media en datos agrupados', youtubeUrl: '', miniQuizCount: 5, genId: 'varia' }
+    ]
+  },
+  est_prob_mep: {
+    area: 'est',
+    titulo: 'Variabilidad, cajas y probabilidad MEP',
+    fallbackId: 'proba',
+    playlistUrl: 'https://www.youtube.com/playlist?list=PLeySRPnY35dEtzvR4hUhigwTCHQcxP28l',
+    subtemas: [
+      { bloqueMEP: 'Variabilidad y posición relativa', titulo: 'Recorrido, RIQ, variancia, desviación, estandarización y CV', resumen: 'Compara dispersión y posición relativa entre dos o más grupos.', videoTitulo: 'Variabilidad y coeficiente de variación', youtubeUrl: '', miniQuizCount: 5, genId: 'varia' },
+      { bloqueMEP: 'Diagramas de cajas', titulo: 'Comparación de grupos', resumen: 'Analiza cuartiles, medianas y rangos en diagramas de cajas.', videoTitulo: 'Diagramas de cajas', youtubeUrl: '', miniQuizCount: 5, genId: 'cajas' },
+      { bloqueMEP: 'Eventos y probabilidad', titulo: 'Unión, intersección, complemento, Venn y decisiones', resumen: 'Resuelve eventos mutuamente excluyentes, reglas básicas y toma de decisiones.', videoTitulo: 'Probabilidad y diagramas de Venn', youtubeUrl: '', miniQuizCount: 5, genId: 'proba' }
+    ]
+  }
+};
+
+function normalizarCantidadPractica(valor) {
+  const n = Number(valor);
+  if (!Number.isFinite(n)) return 5;
+  return Math.max(5, Math.min(50, Math.round(n)));
+}
+function temaPorId(id) { return T.find(x => x.id === id) || T[0]; }
+
+function abrirMenuTema(temaKey, volverFn) {
+  const cfg = MEP_CATALOG[temaKey];
+  if (!cfg) return lesson(temaPorId(temaKey));
+  const playlistBtn = cfg.playlistUrl
+    ? `<a class="ghost" href="${esc(cfg.playlistUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:8px">Ver playlist completa en YouTube</a>` : '';
+  show(`
+    <button id="back">← Volver</button>
+    <h1>${esc(cfg.titulo)}</h1>
+    <p class="mut">Elige cómo quieres repasar este bloque (enfoque MEP).</p>
+    <div class="card"><h2>Explicación del tema</h2><p class="mut">Subtemas paso a paso, espacio para video y mini-quiz de 5 preguntas.</p><button class="btn" id="ir-exp">Abrir explicación</button></div>
+    <div class="card"><h2>Práctica</h2><p class="mut">Elige cuántas preguntas quieres (mínimo 5) en un mix del tema.</p><label for="cant-prac" class="mut" style="display:block;margin-bottom:6px">Cantidad de preguntas:</label><input id="cant-prac" type="number" min="5" max="50" value="10" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><button class="btn" id="ir-prac">Empezar práctica</button></div>
+    ${playlistBtn}
+  `);
+  on('back', () => volverFn());
+  on('ir-exp', () => abrirExplicacionTema(temaKey, volverFn));
+  on('ir-prac', () => {
+    const inp = document.getElementById('cant-prac');
+    const total = normalizarCantidadPractica(inp ? inp.value : 10);
+    run(Array(total).fill(temaPorId(cfg.fallbackId)), `${cfg.titulo} (${total} preguntas)`, false, true);
+  });
+}
+
+const MEP_EXP_DATA = {
+  geo_analitica: [
+    {
+      exp: 'Ecuación ordinaria: (x − h)² + (y − k)² = r². Ejemplo: (x − 3)² + (y + 2)² = 25 → centro C(3; −2) y radio r = 5. Trampa MEP: si ves (y + 2)², la coordenada es −2, no +2.',
+      svg: '<svg viewBox="0 0 300 96"><line x1="20" y1="52" x2="180" y2="52" stroke="var(--mut)" stroke-width="1"/><line x1="100" y1="8" x2="100" y2="90" stroke="var(--mut)" stroke-width="1"/><circle cx="100" cy="52" r="32" fill="none" stroke="var(--pri)" stroke-width="2.5"/><circle cx="100" cy="52" r="3" fill="var(--bad)"/><line x1="100" y1="52" x2="132" y2="52" stroke="var(--bad)" stroke-width="2"/><text x="142" y="28" font-size="11" fill="var(--pri)">C(h; k)</text><text x="112" y="46" font-size="11" fill="var(--bad)">r</text></svg>'
+    },
+    {
+      exp: 'Traslación con vector v = (a; b): suma componente a componente al centro, C\'(h + a; k + b). Ejemplo: C(3; −2) con v = (−4; 5) → C\'(−1; 3). El radio r nunca cambia.',
+      svg: '<svg viewBox="0 0 300 96"><circle cx="72" cy="60" r="24" fill="none" stroke="var(--mut)" stroke-dasharray="4" stroke-width="2"/><path d="M72 60 L195 32" stroke="var(--ok)" stroke-width="2.4"/><circle cx="195" cy="32" r="24" fill="none" stroke="var(--pri)" stroke-width="2.4"/><text x="112" y="24" font-size="11" fill="var(--ok)">v = (a; b)</text></svg>'
+    },
+    {
+      exp: 'Recta y circunferencia: compara distancia d al centro con r (o el discriminante Δ). Secante: d < r (2 cortes); tangente: d = r (1 corte, ⊥ al radio, m_tan = −1/m_r); exterior: d > r (0 cortes).',
+      svg: '<svg viewBox="0 0 300 96"><circle cx="95" cy="48" r="30" fill="none" stroke="var(--pri)" stroke-width="2"/><line x1="125" y1="10" x2="125" y2="86" stroke="var(--ok)" stroke-width="2.5"/><line x1="175" y1="10" x2="175" y2="86" stroke="var(--bad)" stroke-dasharray="4" stroke-width="2"/><text x="131" y="24" font-size="10" fill="var(--ok)">tangente</text><text x="181" y="24" font-size="10" fill="var(--bad)">exterior</text></svg>'
+    }
+  ],
+  poligonos: [
+    {
+      exp: 'Polígono regular de n lados: ángulo central = externo = 360°/n; interno = 180° − 360°/n; diagonales desde 1 vértice = n − 3; totales = n(n − 3)/2. Ojo: apotema y radio forman triángulo rectángulo con L/2.',
+      svg: '<svg viewBox="0 0 300 96"><polygon points="105,14 148,36 134,82 76,82 62,36" fill="none" stroke="var(--pri)" stroke-width="2.2"/><line x1="105" y1="49" x2="126" y2="82" stroke="var(--ok)" stroke-width="1.8"/><text x="170" y="42" font-size="11" fill="currentColor">central = 360°/n</text><text x="170" y="62" font-size="11" fill="var(--ok)">apotema ⊥ lado</text></svg>'
+    },
+    {
+      exp: 'Área irregular en el plano (shoelace): ordena los vértices en sentido antihorario, repite el primero al final y haz A = ½|(x₁y₂ + …) − (y₁x₂ + …)|. Si desordenas los puntos, el polígono se cruza y falla.',
+      svg: '<svg viewBox="0 0 300 96"><polygon points="48,74 108,18 185,34 156,80" fill="rgba(79,70,229,.14)" stroke="var(--pri)" stroke-width="2"/><text x="198" y="52" font-size="11" fill="var(--pri)">A = ½|Σxy − Σyx|</text></svg>'
+    }
+  ],
+  visual_espacial: [
+    {
+      exp: 'Cilindro circular recto: bases circulares congruentes y eje perpendicular a ellas. Corte paralelo a la base → círculo; corte perpendicular a la base → rectángulo.',
+      svg: '<svg viewBox="0 0 300 96"><ellipse cx="105" cy="22" rx="38" ry="9" fill="none" stroke="var(--pri)" stroke-width="2"/><line x1="67" y1="22" x2="67" y2="76" stroke="var(--pri)" stroke-width="2"/><line x1="143" y1="22" x2="143" y2="76" stroke="var(--pri)" stroke-width="2"/><ellipse cx="105" cy="76" rx="38" ry="9" fill="none" stroke="var(--pri)" stroke-width="2"/><text x="165" y="52" font-size="11" fill="currentColor">h ⊥ bases</text></svg>'
+    },
+    {
+      exp: 'Secciones planas: en una esfera de radio R a distancia d del centro, el corte es un círculo de radio r = √(R² − d²). En un cilindro, un corte oblicuo sin tocar bases da una elipse.',
+      svg: '<svg viewBox="0 0 300 96"><circle cx="105" cy="48" r="34" fill="none" stroke="var(--pri)" stroke-width="2"/><line x1="71" y1="34" x2="139" y2="34" stroke="var(--ok)" stroke-width="2.2"/><text x="155" y="38" font-size="11" fill="var(--ok)">r² = R² − d²</text></svg>'
+    },
+    {
+      exp: 'Elipse canónica: (x − h)²/a² + (y − k)²/b² = 1. Reconócela por el signo + entre cuadrados, igualdad a 1 y denominadores distintos (si a = b, es circunferencia).',
+      svg: '<svg viewBox="0 0 300 96"><ellipse cx="130" cy="48" rx="64" ry="26" fill="none" stroke="var(--pri)" stroke-width="2.4"/><line x1="66" y1="48" x2="194" y2="48" stroke="var(--mut)" stroke-dasharray="3"/></svg>'
+    }
+  ],
+  transf_plano: [
+    {
+      exp: 'Simetría axial: cada punto y su imagen equidistan del eje, y el segmento que los une es perpendicular al eje. En x = 1, la x de Q(5; −3) pasa a 1 + (1 − 5) = −3.',
+      svg: '<svg viewBox="0 0 300 96"><line x1="145" y1="10" x2="145" y2="86" stroke="var(--bad)" stroke-dasharray="4" stroke-width="2"/><circle cx="92" cy="48" r="5" fill="var(--pri)"/><circle cx="198" cy="48" r="5" fill="var(--ok)"/><line x1="92" y1="48" x2="198" y2="48" stroke="var(--mut)" stroke-width="1.5"/><text x="152" y="22" font-size="10" fill="var(--bad)">eje</text></svg>'
+    },
+    {
+      exp: 'Invariantes: reflexión y rotación conservan distancias, ángulos, áreas y perímetros. Homotecia con razón k conserva ángulos y paralelismo; longitudes escalan por |k| y áreas por k².',
+      svg: '<svg viewBox="0 0 300 96"><rect x="42" y="48" width="22" height="22" fill="none" stroke="var(--pri)" stroke-width="2"/><rect x="128" y="20" width="48" height="48" fill="none" stroke="var(--ok)" stroke-width="2"/><text x="190" y="52" font-size="11" fill="var(--ok)">área × k²</text></svg>'
+    }
+  ],
+  conj_num: [
+    {
+      exp: 'Unión (A ∪ B): elementos en A o en B. Intersección (A ∩ B): solo los compartidos. Complemento (Aᶜ): lo que falta para el universo. Lee bien «al menos uno» vs. «ambos».',
+      svg: '<svg viewBox="0 0 300 96"><circle cx="115" cy="48" r="28" fill="rgba(79,70,229,.18)" stroke="var(--pri)" stroke-width="2"/><circle cx="158" cy="48" r="28" fill="rgba(15,138,95,.18)" stroke="var(--ok)" stroke-width="2"/><text x="136" y="52" font-size="11" text-anchor="middle" fill="currentColor">A∩B</text></svg>'
+    },
+    {
+      exp: 'Intervalos: [a; b] incluye extremos; (a; b) los excluye. Con −∞ y +∞ siempre usa paréntesis (nunca corchete).',
+      svg: '<svg viewBox="0 0 300 96"><line x1="30" y1="48" x2="270" y2="48" stroke="var(--mut)" stroke-width="2"/><line x1="82" y1="48" x2="205" y2="48" stroke="var(--pri)" stroke-width="4"/><circle cx="82" cy="48" r="5" fill="var(--card)" stroke="var(--pri)" stroke-width="2.5"/><circle cx="205" cy="48" r="5" fill="var(--pri)"/></svg>'
+    }
+  ],
+  funciones: [
+    {
+      exp: 'Dominio: x válidas (denominador ≠ 0; raíz par ≥ 0). Imagen de x: f(x). Preimagen de y: resuelve f(x) = y. Composición (f ∘ g)(x) = f(g(x)): evalúa de adentro hacia afuera.',
+      svg: '<svg viewBox="0 0 300 96"><rect x="28" y="28" width="66" height="40" rx="8" fill="none" stroke="var(--pri)" stroke-width="2"/><text x="61" y="52" font-size="11" text-anchor="middle" fill="currentColor">g(x)</text><path d="M94 48 L134 48" stroke="var(--ok)" stroke-width="2.4"/><rect x="134" y="28" width="66" height="40" rx="8" fill="none" stroke="var(--ok)" stroke-width="2"/><text x="167" y="52" font-size="11" text-anchor="middle" fill="currentColor">f(·)</text></svg>'
+    },
+    {
+      exp: 'Sistemas 2×2: pendientes distintas → solución única; ecuaciones proporcionales → infinitas soluciones; paralelas con distinto corte → sin solución.',
+      svg: '<svg viewBox="0 0 300 96"><line x1="45" y1="78" x2="155" y2="18" stroke="var(--pri)" stroke-width="2"/><line x1="45" y1="22" x2="155" y2="78" stroke="var(--bad)" stroke-width="2"/><circle cx="100" cy="49" r="4" fill="var(--ok)"/></svg>'
+    }
+  ],
+  func_inversas: [
+    {
+      exp: 'Función inversa: intercambia roles de x e y (o despeja x) y verifica que sea biyectiva/inyectiva en el dominio dado. Gráficamente se refleja respecto a y = x.',
+      svg: '<svg viewBox="0 0 300 96"><line x1="45" y1="84" x2="235" y2="12" stroke="var(--mut)" stroke-dasharray="4" stroke-width="1.5"/><path d="M55 76 Q130 58 220 18" fill="none" stroke="var(--pri)" stroke-width="2.2"/></svg>'
+    },
+    {
+      exp: 'En f(x) = a√(x − h) + k: h desplaza horizontal (signo opuesto), k desplaza vertical, y si a < 0 hay reflexión vertical.',
+      svg: '<svg viewBox="0 0 300 96"><path d="M68 74 Q142 42 248 22" fill="none" stroke="var(--pri)" stroke-width="2.5"/><circle cx="68" cy="74" r="4" fill="var(--ok)"/></svg>'
+    }
+  ],
+  func_exp: [
+    {
+      exp: 'En f(x) = aˣ: si a > 1 es creciente; si 0 < a < 1 es decreciente. Asíntota horizontal en y = 0 (salvo desplazamiento vertical).',
+      svg: '<svg viewBox="0 0 300 96"><path d="M35 78 Q145 70 255 14" fill="none" stroke="var(--pri)" stroke-width="2.5"/><line x1="20" y1="78" x2="275" y2="78" stroke="var(--mut)" stroke-dasharray="3"/></svg>'
+    },
+    {
+      exp: 'Ecuaciones exponenciales: si igualas bases (a^u = a^v), iguala exponentes (u = v). Si no se puede, aplica logaritmo a ambos lados.',
+      svg: '<svg viewBox="0 0 300 96"><text x="42" y="54" font-size="14" fill="var(--pri)">aᵘ = aᵛ  ⇒  u = v</text></svg>'
+    }
+  ],
+  func_log: [
+    {
+      exp: 'Propiedades clave: log(AB) = log A + log B; log(A/B) = log A − log B; log(Aⁿ) = n·log A. Conversión: log_a(x) = y ⇔ aʸ = x.',
+      svg: '<svg viewBox="0 0 300 96"><text x="38" y="54" font-size="13" fill="var(--pri)">log_a(x) = y  ⇔  aʸ = x</text></svg>'
+    },
+    {
+      exp: 'Ecuaciones logarítmicas: agrupa en un solo logaritmo, pasa a forma exponencial y SIEMPRE descarta soluciones donde el argumento ≤ 0.',
+      svg: '<svg viewBox="0 0 300 96"><text x="38" y="54" font-size="13" fill="var(--bad)">Filtro final: argumento &gt; 0</text></svg>'
+    }
+  ],
+  med_posicion: [
+    {
+      exp: 'Ordena los datos antes de todo. Mediana = centro; Q1 y Q3 dividen la mitad inferior y superior; moda = valor más frecuente.',
+      svg: '<svg viewBox="0 0 300 96"><rect x="48" y="54" width="24" height="28" fill="var(--pri)"/><rect x="82" y="34" width="24" height="48" fill="var(--pri)"/><rect x="116" y="20" width="24" height="62" fill="var(--ok)"/><rect x="150" y="44" width="24" height="38" fill="var(--pri)"/></svg>'
+    },
+    {
+      exp: 'Asimetría: simétrica (media ≈ mediana ≈ moda); sesgo positivo/derecha (media > mediana > moda); sesgo negativo/izquierda (media < mediana < moda).',
+      svg: '<svg viewBox="0 0 300 96"><path d="M32 80 Q112 12 176 50 T265 80" fill="none" stroke="var(--est)" stroke-width="2.5"/></svg>'
+    }
+  ],
+  media_pond: [
+    {
+      exp: 'Media ponderada: x̄ = Σ(wᵢ·xᵢ) / Σwᵢ. Úsala cuando cada dato pesa distinto (porcentajes, créditos o frecuencias).',
+      svg: '<svg viewBox="0 0 300 96"><text x="45" y="54" font-size="14" fill="var(--est)">x̄ = Σ(wᵢ · xᵢ) / Σwᵢ</text></svg>'
+    },
+    {
+      exp: 'En datos agrupados en intervalos, toma la marca de clase xᵢ = (límite inferior + límite superior) / 2 y pondérala con su frecuencia.',
+      svg: '<svg viewBox="0 0 300 96"><rect x="55" y="32" width="190" height="30" rx="6" fill="none" stroke="var(--est)" stroke-width="2"/><text x="150" y="52" font-size="12" text-anchor="middle" fill="currentColor">xᵢ = (LI + LS) / 2</text></svg>'
+    }
+  ],
+  est_prob_mep: [
+    {
+      exp: 'RIQ = Q3 − Q1 (dispersión del 50% central). Coeficiente de variación: CV = (s / x̄) × 100%, ideal para comparar escalas distintas.',
+      svg: '<svg viewBox="0 0 300 96"><line x1="40" y1="48" x2="260" y2="48" stroke="var(--mut)" stroke-width="2"/><rect x="95" y="30" width="96" height="36" fill="rgba(180,83,9,.2)" stroke="var(--est)" stroke-width="2"/><line x1="142" y1="30" x2="142" y2="66" stroke="var(--bad)" stroke-width="2.5"/></svg>'
+    },
+    {
+      exp: 'Diagrama de cajas: compara mediana (línea interna), caja (RIQ), bigotes (extremos) y valores atípicos entre grupos.',
+      svg: '<svg viewBox="0 0 300 96"><line x1="50" y1="32" x2="235" y2="32" stroke="var(--mut)"/><rect x="98" y="22" width="82" height="20" fill="none" stroke="var(--pri)" stroke-width="2"/><line x1="50" y1="66" x2="255" y2="66" stroke="var(--mut)"/><rect x="118" y="56" width="78" height="20" fill="none" stroke="var(--ok)" stroke-width="2"/></svg>'
+    },
+    {
+      exp: 'Probabilidad: P(Aᶜ) = 1 − P(A); unión P(A ∪ B) = P(A) + P(B) − P(A ∩ B). Si son mutuamente excluyentes, P(A ∩ B) = 0.',
+      svg: '<svg viewBox="0 0 300 96"><circle cx="122" cy="48" r="25" fill="rgba(79,70,229,.2)" stroke="var(--pri)" stroke-width="2"/><circle cx="164" cy="48" r="25" fill="rgba(180,83,9,.2)" stroke="var(--est)" stroke-width="2"/></svg>'
+    }
+  ]
+};
+function abrirExplicacionTema(temaKey, volverFn) {
+  const cfg = MEP_CATALOG[temaKey];
+  if (!cfg) return volverFn();
+  const list = MEP_EXP_DATA[temaKey] || [];
+  const itemsHtml = cfg.subtemas.map((s, idx) => {
+    const d = list[idx] || {};
+    const expTxt = d.exp || s.resumen;
+    const svgHtml = d.svg || '';
+    const videoBloque = s.youtubeUrl
+      ? `<a class="btn" href="${esc(s.youtubeUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none">Ver video: ${esc(s.videoTitulo)}</a>`
+      : ``;
+    return `<div class="card"><p class="mut">${esc(s.bloqueMEP)}</p><h2>${esc(s.titulo)}</h2><p>${esc(s.resumen)}</p><button class="ghost" data-exp="${idx}">📘 Ver explicación y gráfico</button><div id="exp-box-${idx}" hidden style="margin-top:10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)"><p style="margin:0 0 8px">${esc(expTxt)}</p>${svgHtml}</div>${videoBloque}<button class="ghost" data-mini="${idx}">Mini-quiz (${s.miniQuizCount} preguntas)</button></div>`;
+  }).join('');
+  show(`<button id="back">← Volver</button><h1>Explicación: ${esc(cfg.titulo)}</h1>${itemsHtml}`);
+  on('back', () => abrirMenuTema(temaKey, volverFn));
+  app.querySelectorAll('[data-exp]').forEach(btn => {
+    btn.onclick = () => {
+      const box = document.getElementById('exp-box-' + btn.dataset.exp);
+      if (!box) return;
+      box.hidden = !box.hidden;
+      btn.textContent = box.hidden ? '📘 Ver explicación y gráfico' : 'Ocultar explicación y gráfico';
+    };
+  });
+  app.querySelectorAll('[data-mini]').forEach(btn => {
+    btn.onclick = () => {
+      const sub = cfg.subtemas[Number(btn.dataset.mini)];
+      if (sub) run(Array(sub.miniQuizCount).fill(temaPorId(sub.genId || cfg.fallbackId)), `Mini-quiz: ${sub.titulo}`, false, true);
+    };
+  });
+}
+const MEP_FALLOS_KEY = "puramate_fallos_v1";
+const MEP_BANK = {
+  geo_analitica: [
+    {
+      id: "m12-02",
+      area: "geo",
+      temaKey: "geo_analitica",
+      enunciado: "La ecuación de una circunferencia con centro (1, 0) y radio de 4 unidades corresponde a:",
+      opciones: [
+        "(x − 1)² + y² = 16",
+        "x² + (y + 1)² = 16",
+        "(x + 1)² + y² = 16"
+      ],
+      correcta: 0,
+      explicacion: "Con C(1, 0) y r = 4, (x − 1)² + (y − 0)² = 4² → (x − 1)² + y² = 16."
+    },
+    {
+      id: "m12-03",
+      area: "geo",
+      temaKey: "geo_analitica",
+      enunciado: "Considere la circunferencia (x + 2)² + (y − 1)² = 5. Un punto exterior a dicha circunferencia es:",
+      opciones: [
+        "(1, 1)",
+        "(0, 1)",
+        "(−1, 2)"
+      ],
+      correcta: 0,
+      explicacion: "Evaluando en el lado izquierdo: (1+2)²+(1−1)² = 9 > 5 (exterior); (0,1) da 4 < 5; (−1,2) da 2 < 5."
+    },
+    {
+      id: "m12-04",
+      area: "geo",
+      temaKey: "geo_analitica",
+      enunciado: "Considere la circunferencia x² + (y + 1)² = 4. La recta x = −2 es ___ a la circunferencia.",
+      opciones: [
+        "tangente",
+        "secante",
+        "exterior"
+      ],
+      correcta: 0,
+      explicacion: "Centro (0, −1) y r = 2; el borde izquierdo está en x = 0 − 2 = −2, por lo que es tangente."
+    },
+    {
+      id: "0120-03",
+      area: "geo",
+      temaKey: "geo_analitica",
+      enunciado: "Sea c la circunferencia cuyo centro es (1, 4). Si la medida de su diámetro es 20, la representación algebraica de c es:",
+      opciones: [
+        "(x − 1)² + (y − 4)² = 100",
+        "(x − 1)² + (y + 4)² = 10",
+        "(x + 1)² + (y − 4)² = 10",
+        "(x + 1)² + (y − 4)² = 100"
+      ],
+      correcta: 0,
+      explicacion: "Diámetro 20 → r = 10 → r² = 100. Con C(1, 4): (x − 1)² + (y − 4)² = 100."
+    },
+    {
+      id: "dgec-01",
+      area: "geo",
+      temaKey: "geo_analitica",
+      enunciado: "Considere (x + 2)² + (y + 3)² = 36. La longitud del radio de la circunferencia corresponde a:",
+      opciones: ["6", "2", "3", "5"],
+      correcta: 0,
+      explicacion: "r² = 36 → r = 6."
+    },
+    {
+      id: "dgec-02",
+      area: "geo",
+      temaKey: "geo_analitica",
+      enunciado: "Considere (x + 2)² + (y + 3)² = 36. Las coordenadas del centro corresponden a:",
+      opciones: ["(−2, −3)", "(2, 3)", "(−2, 3)", "(2, −3)"],
+      correcta: 0,
+      explicacion: "Se cambian los signos de (x + 2) y (y + 3) → (−2, −3)."
+    }
+  ],
+  poligonos: [
+    {
+      id: "m12-10",
+      area: "geo",
+      temaKey: "poligonos",
+      enunciado: "En un polígono regular se pueden trazar 3 diagonales desde uno de sus vértices. Si su radio mide 3 unidades, ¿cuál es su perímetro?",
+      opciones: ["18", "9", "12"],
+      correcta: 0,
+      explicacion: "n − 3 = 3 → n = 6 (hexágono regular). L = r = 3 → P = 6 × 3 = 18."
+    },
+    {
+      id: "m12-11",
+      area: "geo",
+      temaKey: "poligonos",
+      enunciado: "Si el ángulo central de un polígono regular mide 90° y su diagonal mide 6 unidades, el área del polígono corresponde a:",
+      opciones: ["18", "26", "36"],
+      correcta: 0,
+      explicacion: "360°/n = 90° → n = 4 (cuadrado). Área = d²/2 = 36/2 = 18."
+    },
+    {
+      id: "0120-11",
+      area: "geo",
+      temaKey: "poligonos",
+      enunciado: "¿Cuál es el área de un polígono regular cuyo perímetro es 12 y cuya medida de uno de sus ángulos externos es 120°?",
+      opciones: ["4√3", "6√3", "8√3", "12√3"],
+      correcta: 0,
+      explicacion: "360°/120° = 3 (triángulo equilátero), L = 4, a = (4√3)/6? Revisa clave 01-2020 ítem 11 (A)."
+    },
+    {
+      id: "dgec-11",
+      area: "geo",
+      temaKey: "poligonos",
+      enunciado: "En un polígono regular un ángulo externo mide 30°. Si la longitud del lado es 2, el perímetro corresponde a:",
+      opciones: ["24", "15", "28", "32"],
+      correcta: 0,
+      explicacion: "n = 360°/30° = 12 lados → P = 12 × 2 = 24."
+    }
+  ],
+  visual_espacial: [
+    {
+      id: "m12-20",
+      area: "geo",
+      temaKey: "visual_espacial",
+      enunciado: "Una esfera de diámetro 10 es cortada por un plano a 3 unidades de su centro. ¿Cuál es la longitud de la sección plana?",
+      opciones: ["8π", "14π", "20π"],
+      correcta: 0,
+      explicacion: "R = 5, d = 3 → r = √(25 − 9) = 4 → C = 2πr = 8π."
+    },
+    {
+      id: "m12-21",
+      area: "geo",
+      temaKey: "visual_espacial",
+      enunciado: "La sección plana al cortar un cono circular recto con un plano paralelo a su base (sin pasar por el vértice) es:",
+      opciones: ["una circunferencia", "una parábola", "una hipérbola"],
+      correcta: 0,
+      explicacion: "Un corte paralelo a la base de un cono circular recto produce una circunferencia."
+    },
+    {
+      id: "0120-19",
+      area: "geo",
+      temaKey: "visual_espacial",
+      enunciado: "Una esfera de 12 unidades de diámetro es cortada por un plano a 3 unidades de su centro. ¿Cuál es el radio de la sección?",
+      opciones: ["3√3", "3√5", "3√15", "3√17"],
+      correcta: 0,
+      explicacion: "R = 6, d = 3 → r = √(36 − 9) = √27 = 3√3."
+    },
+    {
+      id: "0120-20",
+      area: "geo",
+      temaKey: "visual_espacial",
+      enunciado: "Un plano corta un cilindro circular recto de forma oblicua sin intersecar las bases. La sección plana es:",
+      opciones: ["una elipse", "una parábola", "una hipérbola", "una circunferencia"],
+      correcta: 0,
+      explicacion: "Corte oblicuo sin tocar las bases en un cilindro → elipse."
+    }
+  ],
+  transf_plano: [
+    {
+      id: "m12-13",
+      area: "geo",
+      temaKey: "transf_plano",
+      enunciado: "¿Cuántos ejes de simetría tiene un rectángulo no cuadrado?",
+      opciones: ["2", "4", "6"],
+      correcta: 0,
+      explicacion: "Tiene 2 ejes (las mediatrices horizontal y vertical); sus diagonales no son ejes."
+    },
+    {
+      id: "0120-08",
+      area: "geo",
+      temaKey: "transf_plano",
+      enunciado: "Si (x + 1)² + (y − 2)² = 10 se traslada a (x − 1)² + (y + 2)² = 10, el traslado fue:",
+      opciones: [
+        "2 unidades a la derecha y 4 hacia abajo",
+        "2 unidades a la izquierda y 4 hacia arriba",
+        "1 unidad a la derecha y 2 hacia abajo",
+        "2 unidades a la izquierda y 2 hacia arriba"
+      ],
+      correcta: 0,
+      explicacion: "De C(−1, 2) a C'(1, −2): Δx = +2 (derecha), Δy = −4 (abajo)."
+    }
+  ],
+  conj_num: [
+    {
+      id: "m3-25",
+      area: "alg",
+      temaKey: "conj_num",
+      enunciado: "Sean A = [0, 10] y B ⊂ A con B ∩ A = [2, 6]. El dominio de g es:",
+      opciones: [
+        "{x / x ∈ ℝ, 2 ≤ x ≤ 6}",
+        "{2, 3, 4, 5, 6}",
+        "]0, 2[ ∪ ]6, 10["
+      ],
+      correcta: 0,
+      explicacion: "Como B ⊂ A, B ∩ A = B = [2, 6]."
+    },
+    {
+      id: "dgec-27",
+      area: "alg",
+      temaKey: "conj_num",
+      enunciado: "Si C = [7, +∞[ en ℝ, el complemento de C corresponde a:",
+      opciones: ["]−∞, 7[", "]7, +∞[", "[7, +∞[", "]−∞, 7]"],
+      correcta: 0,
+      explicacion: "Complemento de [7, +∞[ en ℝ es ]−∞, 7[."
+    }
+  ],
+  funciones: [
+    {
+      id: "m3-32",
+      area: "alg",
+      temaKey: "funciones",
+      enunciado: "La intersección con el eje x de la recta y = 2x + 6 corresponde a:",
+      opciones: ["(−3, 0)", "(3, 0)", "(−6, 0)"],
+      correcta: 0,
+      explicacion: "0 = 2x + 6 → x = −3 → (−3, 0)."
+    },
+    {
+      id: "m3-36",
+      area: "alg",
+      temaKey: "funciones",
+      enunciado: "Luis compró 2 kg de clavos y 3 kg de tornillos por ₡4800, y luego 3 kg de clavos y 2 kg de tornillos por ₡4900. ¿Cuánto pagó por cada kg de tornillos?",
+      opciones: ["920", "810", "1940"],
+      correcta: 0,
+      explicacion: "Resolviendo el sistema 2×2 se obtiene t = ₡920."
+    },
+    {
+      id: "m3-38",
+      area: "alg",
+      temaKey: "funciones",
+      enunciado: "Si C(x) = 400x + 30 000 e I(x) = 600x, ¿cuántos artículos se vendieron para una ganancia de 10 000?",
+      opciones: ["200", "100", "40"],
+      correcta: 0,
+      explicacion: "200x − 30 000 = 10 000 → 200x = 40 000 → x = 200."
+    },
+    {
+      id: "dgec-37",
+      area: "alg",
+      temaKey: "funciones",
+      enunciado: "Si (1, 2) pertenece a y = −3x + b, la intersección con el eje y corresponde a:",
+      opciones: ["(0, 5)", "(0, 2)", "(0, 3)", "(0, 4)"],
+      correcta: 0,
+      explicacion: "2 = −3(1) + b → b = 5 → (0, 5)."
+    }
+  ],
+  func_inversas: [
+    {
+      id: "m3-27",
+      area: "alg",
+      temaKey: "func_inversas",
+      enunciado: "Para f: [9, +∞[ → P con criterio f(x) = 4√(x − 5), el ámbito de f⁻¹ corresponde a:",
+      opciones: ["[9, +∞[", "[8, +∞[", "[2, +∞["],
+      correcta: 0,
+      explicacion: "El ámbito de f⁻¹ es igual al dominio de f: [9, +∞[."
+    },
+    {
+      id: "dgec-29",
+      area: "alg",
+      temaKey: "func_inversas",
+      enunciado: "Sea f: [−1, +∞[ → P con f(x) = √(x + 1) + 3. El dominio de f⁻¹ corresponde a:",
+      opciones: ["[3, +∞[", "[0, +∞[", "[1, +∞[", "[4, +∞["],
+      correcta: 0,
+      explicacion: "El dominio de f⁻¹ es el ámbito de f: [3, +∞[."
+    }
+  ],
+  func_exp: [
+    {
+      id: "m3-34",
+      area: "alg",
+      temaKey: "func_exp",
+      enunciado: "En f(x) = aˣ con a > 1, es correcto que:",
+      opciones: [
+        "Si x < 0 entonces f(x) < 1",
+        "0 es un elemento del ámbito de f",
+        "La inversa es log_a(x) con 0 < a < 1"
+      ],
+      correcta: 0,
+      explicacion: "Con a > 1 es creciente y pasa por (0, 1), así que para x < 0 queda 0 < f(x) < 1."
+    },
+    {
+      id: "dgec-34",
+      area: "alg",
+      temaKey: "func_exp",
+      enunciado: "¿Cuál es el ámbito de f(x) = 5ˣ?",
+      opciones: ["]0, +∞[", "[1, +∞[", "]−∞, 1[", "]−∞, 5]"],
+      correcta: 0,
+      explicacion: "Una exponencial básica siempre toma valores estrictamente positivos: ]0, +∞[."
+    }
+  ],
+  func_log: [
+    {
+      id: "m3-33",
+      area: "alg",
+      temaKey: "func_log",
+      enunciado: "Si f(x) = log_a(x) y f(16) = 4, un punto de f⁻¹ es:",
+      opciones: ["(1, 2)", "(4, 2)", "(1, 0)"],
+      correcta: 0,
+      explicacion: "a⁴ = 16 → a = 2 → f⁻¹(x) = 2ˣ → f⁻¹(1) = 2."
+    },
+    {
+      id: "dgec-38",
+      area: "alg",
+      temaKey: "func_log",
+      enunciado: "Para f(x) = log(x): I. f es decreciente. II. f(10) = 1. ¿Cuáles son verdaderas?",
+      opciones: ["Solo la II", "Ambas", "Ninguna", "Solo la I"],
+      correcta: 0,
+      explicacion: "log₁₀(x) es creciente y log₁₀(10) = 1."
+    }
+  ],
+  med_posicion: [
+    {
+      id: "dgec-48",
+      area: "est",
+      temaKey: "med_posicion",
+      enunciado: "Si la moda de edades es 13 y la mediana es 14: I. La moda es 13. II. Al menos el 50% tiene 14 o más años.",
+      opciones: ["Ambas", "Ninguna", "Solo la I", "Solo la II"],
+      correcta: 0,
+      explicacion: "Por definición de moda y mediana en datos ordenados."
+    }
+  ],
+  media_pond: [
+    {
+      id: "dgec-46",
+      area: "est",
+      temaKey: "media_pond",
+      enunciado: "Con pesos 30% prueba (50), 20% exposición (100), 40% proyecto (50) y 10% asistencia (100), la nota final de Max es:",
+      opciones: ["65", "70", "75", "80"],
+      correcta: 0,
+      explicacion: "0.3(50) + 0.2(100) + 0.4(50) + 0.1(100) = 15 + 20 + 20 + 10 = 65."
+    }
+  ],
+  est_prob_mep: [
+    {
+      id: "dgec-52",
+      area: "est",
+      temaKey: "est_prob_mep",
+      enunciado: "Sábado: media 9, s = 2. Domingo: media 7, s = 2. La diferencia entre CV (domingo − sábado) es aproximadamente:",
+      opciones: ["6,35%", "1,75%", "2,25%", "4,00%"],
+      correcta: 0,
+      explicacion: "CV_dom = 2/7×100 ≈ 28.57%; CV_sab = 2/9×100 ≈ 22.22%; diferencia ≈ 6.35%."
+    },
+    {
+      id: "dgec-57",
+      area: "est",
+      temaKey: "est_prob_mep",
+      enunciado: "En una caja hay 4 rojas, 8 azules y 4 negras. I. P(roja o azul) = P(no negra). II. P(negra) = P(roja) + P(azul).",
+      opciones: ["Solo la I", "Ambas", "Ninguna", "Solo la II"],
+      correcta: 0,
+      explicacion: "P(roja o azul) = 12/16 = P(negra)ᶜ; en cambio P(negra) = 4/16 ≠ 12/16."
+    }
+  ]
+};
+function mepLeerFallos() {
+  try { return JSON.parse(localStorage.getItem(MEP_FALLOS_KEY) || "{}"); }
+  catch (e) { return {}; }
+}
+
+function mepRegistrarFallo(temaKey) {
+  if (!temaKey) return;
+  const f = mepLeerFallos();
+  f[temaKey] = (f[temaKey] || 0) + 1;
+  try { localStorage.setItem(MEP_FALLOS_KEY, JSON.stringify(f)); } catch (e) {}
+}
+
+function mepPoolPorArea(area) {
+  const keys = Object.keys(MEP_CATALOG).filter(k => !area || MEP_CATALOG[k].area === area);
+  const pool = [];
+  keys.forEach(k => {
+    (MEP_BANK[k] || []).forEach(q => pool.push(q));
+  });
+  return pool;
+}
+
+function mepTomarAlAzar(lista, cantidad, pesosPorTema) {
+  const copia = lista.slice();
+  if (pesosPorTema) {
+    copia.sort((a, b) => ((pesosPorTema[b.temaKey] || 0) + Math.random() * 2) - ((pesosPorTema[a.temaKey] || 0) + Math.random() * 2));
+  } else {
+    for (let i = copia.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+  }
+  return copia.slice(0, Math.min(cantidad, copia.length));
+}
+
+function iniciarSimulacroMEP() {
+  const pool = mepPoolPorArea(null);
+  if (!pool.length) return alert("Agrega reactivos en MEP_BANK primero.");
+  const qs = mepTomarAlAzar(pool, 60, null);
+  run(qs, "Simulacro MEP (60 preguntas · 3h)", true, false, 10800);
+}
+
+function iniciarRetoDebiles10Min() {
+  const pool = mepPoolPorArea(null);
+  if (!pool.length) return alert("Agrega reactivos en MEP_BANK primero.");
+  const fallos = mepLeerFallos();
+  const qs = mepTomarAzar(pool, 15, fallos);
+  run(qs, "Reto rápido (10 min · temas con más fallos)", true, false, 600);
+}
 function home(){
   const streak=(S.day===today()||S.day===today(-1))?S.streak:0;
+  const keys=Object.keys(MEP_CATALOG);
   const total=Math.round(T.reduce((s,t)=>s+mastery(t.id),0)/T.length);
   show(`<h1>Pura Mate${S.name?', '+esc(S.name):''}</h1>
   ${S.name?'':'<div class="card"><label for="nm">¿Cómo te llamás?</label><p><input id="nm" style="width:100%;font:inherit;padding:10px"></p><button class="btn" id="oknm">Guardar</button></div>'}
   <div class="stats"><div class="stat"><b>${S.xp}</b>puntos</div><div class="stat"><b>${streak}</b>días seguidos</div><div class="stat"><b>${total}%</b>dominado</div></div>
   <button class="btn" id="mix">Reto rápido (5 min): lo que más te cuesta</button>
-  <button class="ghost" id="gd">📘 Cómo se resuelve (explicaciones)</button>
   <button class="ghost" id="sim">Simulacro corto (20 preguntas)</button>
   ${S.sim.length?`<p class="mut">Últimos simulacros: ${S.sim.slice(-4).map(n=>n+'%').join(' · ')}</p>`:''}
-  ${Object.entries(AREAS).map(([a,n])=>`<h2>${n}</h2>${T.filter(t=>t.area===a).map(t=>`<button class="topic" data-t="${t.id}" style="border-left-color:var(--${a})"><span>${t.name}<span class="bar" style="display:block;width:160px"><i style="display:block;width:${mastery(t.id)}%"></i></span></span><b>${mastery(t.id)>=75?'★':mastery(t.id)+'%'}</b></button>`).join('')}`).join('')}
-  <p class="mut">Basado en la tabla de especificaciones del MEP, convocatoria 01-2026. El ★ se gana venciendo al jefe final. Tené a mano papel, lápiz y calculadora para aprender; después probá sin ella.</p>`);
+  ${Object.entries(AREAS).map(([a,n])=>{
+    const hdrStyle=a==='est'?'style="color:var(--est)"':'';
+    const items=keys.filter(k=>MEP_CATALOG[k].area===a).map(k=>{
+      const c=MEP_CATALOG[k];
+      const m=mastery(c.fallbackId);
+      return `<button class="topic" data-mep="${k}" style="border-left-color:var(--${a})"><span>${esc(c.titulo)}<span class="mut" style="display:block;font-size:.82rem">${c.subtemas.length} subtemas · Explicación y práctica</span><span class="bar" style="display:block;width:160px"><i style="display:block;width:${m}%"></i></span></span><b>${m>=75?'★':m+'%'}</b></button>`;
+    }).join('');
+    return `<h2 ${hdrStyle}>${n}</h2>${items}`;
+  }).join('')}
+  <p class="mut">Basado en la tabla de especificaciones del MEP, convocatoria 02-2026. </p>`);
   on('oknm',()=>{S.name=document.getElementById('nm').value.trim().slice(0,20);save();home()});
-  on('mix',()=>{const weak=shuf(T).sort((a,b)=>mastery(a.id)-mastery(b.id)).slice(0,4);run([0,1,2,3,4,5,6,7].map(i=>weak[i%4]),'Reto rápido')});
-  on('gd',guideList);
+on('mix',()=>{const bank=(typeof MEP_BANK==="object"&&MEP_BANK)?MEP_BANK:{};const fallos=(typeof mepLeerFallos==="function")?mepLeerFallos():{};const pool=[];Object.keys(bank).forEach(k=>{(bank[k]||[]).forEach(q=>{const item=(typeof window.mepAdaptarPregunta==="function")?window.mepAdaptarPregunta(Object.assign({},q,{temaKey:q.temaKey||k})):q;pool.push(item)})});if(pool.length&&typeof window.run==="function"){pool.sort((a,b)=>((fallos[b.temaKey]||0)+Math.random()*2)-((fallos[a.temaKey]||0)+Math.random()*2));const qs=pool.slice(0,Math.min(15,pool.length));window.run(qs,"Reto rápido MEP ("+qs.length+" preguntas)",false,false,600);return}const weak=shuf(T).sort((a,b)=>mastery(a.id)-mastery(b.id)).slice(0,4);run([0,1,2,3,4,5,6,7].map(i=>weak[i%4]),'Reto rápido')});
   on('sim',()=>{const some=(a,n)=>{const l=shuf(T.filter(t=>t.area===a));return Array.from({length:n},(_,i)=>l[i%l.length])};run(shuf([...some('geo',7),...some('alg',7),...some('est',6)]),'Simulacro',true)});
-  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>lesson(T.find(t=>t.id===b.dataset.t)));
+  app.querySelectorAll('[data-mep]').forEach(b=>b.onclick=()=>abrirMenuTema(b.dataset.mep,()=>home()));
 }
 
 function lesson(t){
@@ -366,19 +1085,19 @@ function demo(t){
 }
 
 function run(list,title,exam,easy){
-  let i=0,good=0,combo=0;const missed=[];
+  let i=0,good=0,combo=0;const missed=[];let _qNum=0;
   const ask=()=>{
-    if(i>=list.length)return end();
-    const t=list[i],q=easy?t.gen():H[t.id]();
+    if(i>=list.length)return end();_qNum=i+1;
+    const t=list[i];const _raw=(t&&(t._esBancoMEP||(Array.isArray(t.o)&&"a"in t)))?t:(Array.isArray(t&&t.opciones)?(typeof window.mepAdaptarPregunta==="function"?window.mepAdaptarPregunta(t):{q:t.enunciado,o:t.opciones,a:t.opciones[t.correcta||0],e:t.explicacion||"",svg:t.svg||"",temaKey:t.temaKey||t.id}):(easy&&typeof t.gen==="function"?t.gen():(typeof H==="object"&&H&&typeof H[t.id]==="function"?H[t.id]():(typeof t.gen==="function"?t.gen():{q:"Pregunta no disponible",o:["Ok"],a:"Ok",e:""}))));const q=(_raw&&Array.isArray(_raw.opciones)&&!Array.isArray(_raw.o)&&typeof window.mepAdaptarPregunta==="function")?window.mepAdaptarPregunta(_raw):_raw;
     show(`<button id="back">← Salir</button><p class="mut">${title} · ${i+1} de ${list.length}${combo>1?' · racha x'+combo:''}</p><div class="bar"><i style="width:${i/list.length*100}%"></i></div>
-    <div class="card"><p class="big">${esc(q.q)}</p>${q.svg||''}</div>
+    <div class="card"><p class="big">${esc(String(q.q||"").replace(/<div class="mep-q-svg"[\s\S]*?<\/div>|<svg[\s\S]*?<\/svg>/gi,"").trim())}</p>${q.svg||''}</div>
     <div>${q.o.map((o,n)=>`<button class="opt" data-n="${n}"><b>${'ABCD'[n]})</b> ${esc(o)}</button>`).join('')}</div><div id="fb" aria-live="polite"></div>`);
     on('back',home);
     const btns=[...app.querySelectorAll('.opt')];
     btns.forEach((b,n)=>b.onclick=()=>{
       const ok=q.o[n]===q.a;btns.forEach((x,m)=>{x.disabled=true;if(!exam&&q.o[m]===q.a)x.classList.add('good')});
       const st=stat(t.id);if(!easy)st.last=[...st.last,ok].slice(-8);
-      if(ok){good++;combo++;S.xp+=10+Math.min(combo,5)*2}else{combo=0;missed.push({t,q})}
+      if(ok){good++;combo++;S.xp+=10+Math.min(combo,5)*2}else{combo=0;missed.push({n:_qNum,t,q,temaKey:(q&&q.temaKey)||(t&&t.temaKey)||(t&&t.id)||"general"})}
       if(S.day!==today()){S.streak=S.day===today(-1)?S.streak+1:1;S.day=today()}
       save();i++;
       if(exam)return ask();
@@ -391,7 +1110,7 @@ function run(list,title,exam,easy){
   const end=()=>{
     const pct=Math.round(good/list.length*100);if(exam){S.sim.push(pct);save()}
     show(`<h1>${pct>=80?'¡Excelente!':pct>=60?'¡Vas bien!':'Buen intento, así se aprende'}</h1><div class="card big">${good} de ${list.length} correctas (${pct}%)</div>
-    ${missed.length?'<h2>Para repasar</h2>'+missed.map(m=>`<div class="card"><b>${m.t.name}</b><p style="white-space:pre-line">${esc(m.q.q)}</p>${m.q.svg||''}<p>Respuesta: <b>${esc(m.q.a)}</b></p><p class="mut">${esc(m.q.e)}</p></div>`).join(''):''}
+    ${(()=>{if(!missed.length)return "";const counts={};missed.forEach(m=>{const k=m.temaKey||"general";counts[k]=(counts[k]||0)+1});const label=k=>{if(typeof MEP_CATALOG==="object"&&MEP_CATALOG[k]&&MEP_CATALOG[k].titulo)return MEP_CATALOG[k].titulo;if(typeof AREAS==="object"&&AREAS[k])return AREAS[k];return k};const ranking=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,c])=>`<li><b>${esc(label(k))}</b>: ${c} ${c===1?"fallo":"fallos"}</li>`).join("");const topHtml=`<div class="card"><b>Temas que más estás fallando</b><ul style="margin:8px 0 0 18px;padding:0">${ranking}</ul></div>`;const cards=missed.map(m=>`<div class="card"><b>Pregunta #${m.n}: Incorrecta</b><p style="white-space:pre-line">${esc(m.q.q)}</p>${m.q.svg||""}<p>Respuesta: <b>${esc(m.q.a)}</b></p><p class="mut">${esc(m.q.e)}</p></div>`).join("");return `<h2>Temas que más estás fallando</h2>${topHtml}<h2>Para repasar</h2>${cards}`})()}
     <button class="btn" id="home">Volver al inicio</button>`);
     on('home',home);
   };
@@ -399,6 +1118,405 @@ function run(list,title,exam,easy){
 }
 home();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+function mepFormatearSeg(seg) {
+  const s = Math.max(0, Math.floor(seg));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  const pad = n => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+}
+(function () {
+  const baseRun = typeof run === "function" ? run : null;
+  if (!baseRun) return;
+  window.run = function (lista, titulo, esExamen, esMini, segundosLimite) {
+    if (window.__mepTimerId) {
+      clearInterval(window.__mepTimerId);
+      window.__mepTimerId = null;
+    }
+    const preparadas = (lista || []).map(q => {
+      if (!q || !Array.isArray(q.opciones)) return q;
+      const pares = q.opciones.map((txt, i) => ({ txt, ok: i === q.correcta }));
+      for (let i = pares.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pares[i], pares[j]] = [pares[j], pares[i]];
+      }
+      const svgHtml = q.svg ? `<div class="mep-q-svg" style="margin:8px 0 12px;max-width:340px">${q.svg}</div>` : "";
+      return Object.assign({}, q, {
+        enunciado: `${q.enunciado}${svgHtml}`,
+        opciones: pares.map(p => p.txt),
+        correcta: pares.findIndex(p => p.ok)
+      });
+    });
+    baseRun(preparadas, titulo, esExamen, esMini);
+    if (!segundosLimite || segundosLimite <= 0) return;
+    const appEl = document.getElementById("app");
+    if (!appEl) return;
+    const finMs = Date.now() + segundosLimite * 1000;
+    const bar = document.createElement("div");
+    bar.id = "mep-timer-bar";
+    bar.style.cssText = "position:sticky;top:8px;z-index:25;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;margin-bottom:12px";
+    const lbl = document.createElement("span");
+    bar.append(lbl);
+    appEl.prepend(bar);
+    const tick = () => {
+      const rest = Math.max(0, Math.ceil((finMs - Date.now()) / 1000));
+      lbl.textContent = `⏱ ${mepFormatearSeg(rest)}`;
+      if (rest <= 60) bar.style.color = "var(--bad)";
+      else if (rest <= 300) bar.style.color = "var(--est)";
+      if (rest <= 0) {
+        clearInterval(window.__mepTimerId);
+        window.__mepTimerId = null;
+        alert("Se acabó el tiempo. Regresando al inicio.");
+        if (typeof home === "function") home();
+      }
+    };
+    tick();
+    window.__mepTimerId = setInterval(tick, 1000);
+  };
+})();
+window.MEP_EXP_DATA = Object.assign({}, typeof MEP_EXP_DATA !== "undefined" ? MEP_EXP_DATA : {}, {
+  geo_analitica: {
+    titulo: "Geometría analítica (circunferencia)",
+    resumen: "Ecuación canónica: (x − h)² + (y − k)² = r². Para posición relativa de recta y circunferencia, compara la distancia del centro a la recta con r (menor = secante, igual = tangente, mayor = exterior). En tangencia, el radio al punto de contacto es perpendicular a la recta.",
+    trampa: "Revisar signos de h y k (si dice x + 2, el centro va en −2) y recordar que el lado derecho es r², no r."
+  },
+  poligonos: {
+    titulo: "Polígonos regulares",
+    resumen: "Ángulo central/externo = 360°/n; diagonales desde un vértice = n − 3; suma de ángulos internos = 180°(n − 2). Área = (P · a) / 2. En el hexágono regular el lado iguala al radio; en el cuadrado, A = d² / 2.",
+    trampa: "Confundir ángulo interno con externo o usar diámetro en vez de radio al calcular apotema."
+  },
+  visual_espacial: {
+    titulo: "Visualización espacial y cortes",
+    resumen: "En esferas: r² + d² = R² (longitud de sección = 2πr). En conos con corte paralelo: semejanza entre radios y alturas. En cilindros con corte perpendicular a la base: cuerda = 2√(R² − d²) y área del rectángulo = cuerda · h.",
+    trampa: "Olvidar multiplicar por 2 la mitad de la cuerda en cortes de cilindro o usar diámetro en vez de radio."
+  },
+  transf_plano: {
+    titulo: "Transformaciones en el plano",
+    resumen: "Traslación: (x + a, y + b). Reflexión sobre y = −x: (−y, −x). Rotación 90° antihoraria en el origen: (−y, x). Homotecia centrada en (0,0) con razón k: (kx, ky); si k < 0 se invierte el sentido.",
+    trampa: "Aplicar las transformaciones en orden inverso al enunciado o perder el signo en k negativo."
+  },
+  conj_num: {
+    titulo: "Conjuntos numéricos e intervalos",
+    resumen: "Unión (∪) reúne elementos; intersección (∩) exige pertenecer a ambos; complemento en ℝ invierte corchetes abiertos/cerrados del extremo.",
+    trampa: "Cerrar un intervalo en el complemento cuando el original era cerrado (ej. complemento de [7,+∞[ es ]−∞,7[)."
+  },
+  funciones: {
+    titulo: "Funciones lineales y cuadráticas",
+    resumen: "Pendiente m = (y₂ − y₁)/(x₂ − x₁); intersección con y en (0, b). En cuadrática f(x) = ax² + bx + c, vértice en x = −b/(2a); si a > 0 el ámbito es [y_v, +∞[.",
+    trampa: "Despejar mal el punto de equilibrio o leer el ámbito como si fuera el dominio."
+  },
+  func_inversas: {
+    titulo: "Funciones inversas",
+    resumen: "Dom(f⁻¹) = Ámbito(f) y Ámbito(f⁻¹) = Dom(f). Gráficamente son simétricas respecto a y = x.",
+    trampa: "Intercambiar fórmulas sin restringir el dominio de la inversa."
+  },
+  func_exp: {
+    titulo: "Función exponencial",
+    resumen: "f(x) = aˣ con a > 0, a ≠ 1; ámbito ]0, +∞[ y corte en (0, 1). Si a > 1 es creciente; si 0 < a < 1 es decreciente.",
+    trampa: "Creer que aˣ puede valer 0 o ser negativa."
+  },
+  func_log: {
+    titulo: "Función logarítmica",
+    resumen: "Inversa de la exponencial: log_a(x) = y ⇔ aʸ = x; dominio ]0, +∞[. log₁₀(10) = 1 y log_a(1) = 0.",
+    trampa: "Evaluar logaritmos en 0 o negativos."
+  },
+  med_posicion: {
+    titulo: "Medidas de posición",
+    resumen: "Q1 marca el 25%, Me el 50%, Q3 el 75%. Recorrido = Máx − Mín; RIQ = Q3 − Q1. Si Media > Mediana, hay asimetría positiva.",
+    trampa: "Asumir que la media o la mediana corresponden a un dato observado exacto."
+  },
+  media_pond: {
+    titulo: "Media ponderada",
+    resumen: "Promedio = Σ(wᵢ · xᵢ) / Σwᵢ (con pesos en proporción, ej. 0.30, 0.20, 0.50). Útil para notas finales con rubros.",
+    trampa: "Sumar calificaciones sin multiplicar por su porcentaje."
+  },
+  est_prob_mep: {
+    titulo: "Variabilidad, posición relativa y probabilidad",
+    resumen: "CV = (s / x̄) · 100%; posición relativa Pr = (x − x̄) / s. En diagramas de cajas, compara RIQ y recorrido. Probabilidad clásica = casos favorables / totales; en Venn, suma solo las regiones pedidas.",
+    trampa: "Confundir 'al menos dos' (incluye intersección triple) con 'únicamente dos'."
+  }
+});
+
+window.mepIniciarSimulacro60 = function () {
+  const keys = Object.keys(typeof MEP_BANK === "object" ? MEP_BANK : {});
+  const base = [];
+  keys.forEach(k => (MEP_BANK[k] || []).forEach(q => base.push(Object.assign({}, q))));
+  if (!base.length) return alert("No hay preguntas en MEP_BANK.");
+  const pool = [];
+  while (pool.length < 60) {
+    const copia = base.slice().sort(() => Math.random() - 0.5);
+    for (const q of copia) {
+      if (pool.length >= 60) break;
+      pool.push(Object.assign({}, q, { _n: pool.length + 1 }));
+    }
+  }
+  if (typeof window.run === "function") {
+    window.run(pool, "Simulacro MEP (60 preguntas · 3 h)", true, false, 3 * 3600);
+  }
+};
+
+window.mepIniciarExamenTema = function (temaKey) {
+  const lista = (typeof MEP_BANK === "object" && MEP_BANK[temaKey]) ? MEP_BANK[temaKey].slice() : [];
+  if (!lista.length) return alert("Este tema aún no tiene reactivos en MEP_BANK.");
+  const info = (window.MEP_EXP_DATA || MEP_EXP_DATA)[temaKey];
+  const titulo = info ? `Examen por bloque · ${info.titulo}` : `Examen por bloque · ${temaKey}`;
+  if (typeof window.run === "function") {
+    window.run(lista, titulo, true, true, Math.max(600, lista.length * 90));
+  }
+};
+
+(function mepEnhancementsHome() {
+  const aplicar = () => {
+    const app = document.getElementById("app");
+    if (!app) return;
+
+    app.querySelectorAll("button, a").forEach(el => {
+      const t = (el.textContent || "").trim();
+      if (/simulacro/i.test(t) && (/20/.test(t) || /corto/i.test(t))) {
+        el.textContent = "Simulacro MEP (60 preguntas · 3 h)";
+        el.onclick = (e) => { e.preventDefault(); window.mepIniciarSimulacro60(); };
+      }
+      if (/reto\s*r[aá]pido/i.test(t) && !el.dataset.mepTimerBound) {
+        el.dataset.mepTimerBound = "1";
+        const prev = el.onclick;
+        el.onclick = (e) => {
+          if (typeof prev === "function") prev.call(el, e);
+          const bar = document.getElementById("mep-timer-bar");
+          if (!bar && typeof window.mepFormatearSeg === "function") {
+            const fin = Date.now() + 600 * 1000;
+            const b = document.createElement("div");
+            b.id = "mep-timer-bar";
+            b.style.cssText = "position:sticky;top:8px;z-index:25;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;margin-bottom:12px";
+            app.prepend(b);
+            if (window.__mepTimerId) clearInterval(window.__mepTimerId);
+            window.__mepTimerId = setInterval(() => {
+              const r = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+              b.textContent = `⏱ Reto rápido: ${window.mepFormatearSeg(r)}`;
+              if (r <= 0) { clearInterval(window.__mepTimerId); if (typeof home === "function") home(); }
+            }, 1000);
+          }
+        };
+      }
+    });
+
+    Object.keys(window.MEP_EXP_DATA || MEP_EXP_DATA).forEach(temaKey => {
+      const data = (window.MEP_EXP_DATA || MEP_EXP_DATA)[temaKey];
+      const nodes = Array.from(app.querySelectorAll("*")).filter(n =>
+        n.children.length === 0 && (n.textContent || "").trim() === temaKey
+      );
+      nodes.forEach(n => {
+        const row = n.closest("tr, li, .card, .row, .item, div") || n.parentElement;
+        if (row && !row.querySelector(`[data-mep-exam="${temaKey}"]`)) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.mepExam = temaKey;
+          btn.textContent = "Examen";
+          btn.style.cssText = "margin-left:8px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:12px;font-weight:600";
+          btn.onclick = (ev) => { ev.stopPropagation(); window.mepIniciarExamenTema(temaKey); };
+          n.insertAdjacentElement("afterend", btn);
+        }
+        const host = row && row.parentElement ? row.parentElement : row;
+        if (host && !host.querySelector(`[data-mep-exp="${temaKey}"]`)) {
+          const box = document.createElement("div");
+          box.dataset.mepExp = temaKey;
+          box.style.cssText = "margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;line-height:1.45";
+          box.innerHTML = `<strong>${data.titulo}:</strong> ${data.resumen}<br><span style="color:var(--mut)">Trampa MEP: ${data.trampa}</span>`;
+          (row || n).insertAdjacentElement("afterend", box);
+        }
+      });
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(aplicar, 80));
+  } else {
+    setTimeout(aplicar, 80);
+  }
+  const target = document.getElementById("app") || document.body;
+  if (target && typeof MutationObserver !== "undefined") {
+    let busy = false;
+    const obs = new MutationObserver(() => {
+      if (busy) return;
+      busy = true;
+      requestAnimationFrame(() => { aplicar(); busy = false; });
+    });
+    obs.observe(target, { childList: true, subtree: true });
+  }
+})();
+</script>
+<script>
+(function () {
+  if (typeof MEP_BANK !== "object" || !MEP_BANK) return;
+  var SVGS = {
+    "m12-03": '<svg viewBox="0 0 300 110" role="img" aria-label="Circunferencia y punto exterior"><line x1="20" y1="55" x2="280" y2="55" stroke="var(--mut)" stroke-width="1"/><line x1="120" y1="10" x2="120" y2="100" stroke="var(--mut)" stroke-width="1"/><circle cx="120" cy="55" r="34" fill="none" stroke="var(--pri)" stroke-width="2.5"/><circle cx="120" cy="55" r="3.5" fill="var(--pri)"/><circle cx="215" cy="36" r="5" fill="var(--bad)"/><text x="120" y="104" font-size="11" text-anchor="middle" fill="currentColor">C(&#8722;2; 1) &middot; r&sup2; = 5</text><text x="228" y="30" font-size="11" fill="var(--bad)">P</text></svg>',
+    "m12-04": '<svg viewBox="0 0 300 110" role="img" aria-label="Recta tangente a circunferencia"><line x1="30" y1="55" x2="270" y2="55" stroke="var(--mut)" stroke-width="1"/><line x1="150" y1="10" x2="150" y2="100" stroke="var(--mut)" stroke-width="1"/><circle cx="150" cy="68" r="28" fill="none" stroke="var(--pri)" stroke-width="2.5"/><line x1="122" y1="10" x2="122" y2="100" stroke="var(--ok)" stroke-width="2.5"/><text x="126" y="24" font-size="11" fill="var(--ok)">x = &#8722;2 (tangente)</text></svg>',
+    "0120-08": '<svg viewBox="0 0 300 110" role="img" aria-label="Traslacion de circunferencia"><circle cx="85" cy="36" r="24" fill="none" stroke="var(--mut)" stroke-dasharray="4" stroke-width="2"/><path d="M85 36 L205 78" stroke="var(--ok)" stroke-width="2.4"/><circle cx="205" cy="78" r="24" fill="none" stroke="var(--pri)" stroke-width="2.5"/><text x="85" y="16" font-size="10" text-anchor="middle" fill="var(--mut)">(&#8722;1; 2)</text><text x="205" y="106" font-size="10" text-anchor="middle" fill="var(--pri)">(1; &#8722;2)</text></svg>',
+    "m12-20": '<svg viewBox="0 0 300 110" role="img" aria-label="Corte de esfera"><circle cx="110" cy="55" r="40" fill="none" stroke="var(--pri)" stroke-width="2.2"/><ellipse cx="110" cy="34" rx="32" ry="8" fill="none" stroke="var(--ok)" stroke-width="2.2"/><line x1="110" y1="55" x2="110" y2="34" stroke="var(--bad)" stroke-width="2"/><text x="162" y="42" font-size="11" fill="var(--bad)">d = 3</text><text x="162" y="62" font-size="11" fill="var(--ok)">R = 5 &rarr; r = 4</text></svg>',
+    "m12-21": '<svg viewBox="0 0 300 110" role="img" aria-label="Corte paralelo en cono"><polygon points="110,14 62,92 158,92" fill="none" stroke="var(--pri)" stroke-width="2.2"/><ellipse cx="110" cy="56" rx="23" ry="6" fill="none" stroke="var(--ok)" stroke-width="2.2"/><text x="175" y="60" font-size="11" fill="var(--ok)">Secci&oacute;n: c&iacute;rculo</text></svg>',
+    "m3-32": '<svg viewBox="0 0 300 110" role="img" aria-label="Interseccion con eje x"><line x1="25" y1="62" x2="275" y2="62" stroke="var(--mut)" stroke-width="1.5"/><line x1="185" y1="14" x2="185" y2="100" stroke="var(--mut)" stroke-width="1.5"/><line x1="65" y1="96" x2="245" y2="18" stroke="var(--pri)" stroke-width="2.5"/><circle cx="125" cy="62" r="4.5" fill="var(--ok)"/><text x="125" y="82" font-size="11" text-anchor="middle" fill="var(--ok)">(&#8722;3; 0)</text></svg>',
+    "dgec-57": '<svg viewBox="0 0 300 110" role="img" aria-label="Probabilidad en caja"><rect x="30" y="24" width="240" height="54" rx="10" fill="none" stroke="var(--mut)" stroke-width="1.8"/><text x="72" y="56" font-size="12" text-anchor="middle" fill="var(--bad)">4 rojas</text><text x="150" y="56" font-size="12" text-anchor="middle" fill="var(--pri)">8 azules</text><text x="228" y="56" font-size="12" text-anchor="middle" fill="currentColor">4 negras</text><text x="150" y="98" font-size="11" text-anchor="middle" fill="var(--ok)">Total: 16 bolas</text></svg>'
+  };
+  Object.keys(MEP_BANK).forEach(function (k) {
+    (MEP_BANK[k] || []).forEach(function (q) {
+      if (SVGS[q.id] && !q.svg) q.svg = SVGS[q.id];
+    });
+  });
+  var origAdapt = window.mepAdaptarPregunta;
+  if (typeof origAdapt === "function") {
+    window.mepAdaptarPregunta = function (q) {
+      var out = origAdapt(q);
+      if (out && !out.svg && q && q.svg) out.svg = q.svg;
+      return out;
+    };
+  }
+})();
+</script>
+<script>
+(function () {
+  var origAdapt = window.mepAdaptarPregunta;
+  if (typeof origAdapt === "function") {
+    window.mepAdaptarPregunta = function (q) {
+      var out = origAdapt(q);
+      if (out && typeof out.q === "string") {
+        out.q = out.q.replace(/\s*<div class="mep-q-svg"[\s\S]*?<\/div>\s*/g, "").trim();
+      }
+      return out;
+    };
+  }
+})();
+</script>
+<script>
+(function () {
+  const GUIAS_COMPLETAS = {
+    geo_analitica: {
+      pasos: [
+        "1. Centro y radio: de (x − h)² + (y − k)² = r², invierte los signos de h y k; r = √(r²).",
+        "2. Traslación: suma (Δx, Δy) al centro; el radio no cambia.",
+        "3. Recta y círculo: d < r secante (2 cortes), d = r tangente (1 corte, ⊥ al radio), d > r exterior."
+      ],
+      trampa: "No confundir r² con r ni olvidar invertir signos en (x + 2)².",
+      svg: '<svg viewBox="0 0 340 120"><line x1="20" y1="64" x2="210" y2="64" stroke="var(--mut)" stroke-width="1.2"/><line x1="115" y1="12" x2="115" y2="110" stroke="var(--mut)" stroke-width="1.2"/><circle cx="115" cy="64" r="34" fill="none" stroke="var(--pri)" stroke-width="2.4"/><line x1="149" y1="18" x2="149" y2="108" stroke="var(--ok)" stroke-width="2.4"/><line x1="115" y1="64" x2="149" y2="64" stroke="var(--bad)" stroke-width="2"/><text x="132" y="57" font-size="10" fill="var(--bad)">r ⊥</text><text x="225" y="42" font-size="11" fill="var(--ok)">Tangente</text><text x="225" y="64" font-size="10" fill="currentColor">C(h; k)</text><text x="225" y="84" font-size="10" fill="var(--pri)">r² = k</text></svg>'
+    },
+    poligonos: {
+      pasos: [
+        "1. Ángulos: central = externo = 360°/n; interno = 180° − externo.",
+        "2. Diagonales desde 1 vértice = n − 3; totales = n(n − 3)/2.",
+        "3. Área regular: (P · a)/2. Irregular en plano: vértices en orden, repite el 1.º al final y resta productos cruzados."
+      ],
+      trampa: "Usar diámetro en vez de radio o desordenar los vértices en el cálculo de área.",
+      svg: '<svg viewBox="0 0 340 120"><polygon points="95,18 140,44 124,94 66,94 50,44" fill="none" stroke="var(--pri)" stroke-width="2.2"/><line x1="95" y1="56" x2="124" y2="94" stroke="var(--ok)" stroke-width="2"/><text x="235" y="38" font-size="11" text-anchor="middle" fill="var(--pri)">Ext = 360°/n</text><text x="235" y="62" font-size="11" text-anchor="middle" fill="var(--ok)">Apotema ⊥ L</text><text x="235" y="86" font-size="10" text-anchor="middle" fill="var(--mut)">Diag = n − 3</text></svg>'
+    },
+    visual_espacial: {
+      pasos: [
+        "1. Esfera: todo corte plano es un círculo; usa R² = d² + r².",
+        "2. Cilindro: corte paralelo → círculo; perpendicular → rectángulo; oblicuo sin bases → elipse.",
+        "3. Elipse: suma de fracciones con x² y y² igualada a 1 y denominadores distintos."
+      ],
+      trampa: "Tomar diámetro como radio o confundir corte perpendicular con oblicuo.",
+      svg: '<svg viewBox="0 0 340 120"><circle cx="85" cy="60" r="36" fill="none" stroke="var(--pri)" stroke-width="2.2"/><ellipse cx="85" cy="40" rx="28" ry="8" fill="none" stroke="var(--ok)" stroke-width="2"/><line x1="85" y1="60" x2="85" y2="40" stroke="var(--bad)" stroke-width="2"/><rect x="185" y="24" width="76" height="72" rx="8" fill="none" stroke="var(--pri)" stroke-width="2"/><ellipse cx="223" cy="24" rx="38" ry="9" fill="none" stroke="var(--ok)" stroke-width="2"/><text x="85" y="112" font-size="10" text-anchor="middle" fill="var(--ok)">r² = R² − d²</text><text x="223" y="112" font-size="10" text-anchor="middle" fill="currentColor">Cilindro</text></svg>'
+    },
+    transf_plano: {
+      pasos: [
+        "1. Simetría axial: reflejo perpendicular y a igual distancia del eje.",
+        "2. Invariantes: reflexión y rotación conservan medidas y ángulos.",
+        "3. Homotecia: conserva ángulos; longitudes × |k|, áreas × k²."
+      ],
+      trampa: "Aplicar transformaciones en orden inverso o perder el signo en k < 0.",
+      svg: '<svg viewBox="0 0 340 120"><line x1="170" y1="12" x2="170" y2="104" stroke="var(--bad)" stroke-dasharray="4 3" stroke-width="2"/><polygon points="62,40 112,56 78,92" fill="none" stroke="var(--pri)" stroke-width="2.2"/><polygon points="278,40 228,56 262,92" fill="none" stroke="var(--ok)" stroke-width="2.2"/><text x="170" y="115" font-size="10" text-anchor="middle" fill="var(--bad)">Eje de simetría</text></svg>'
+    },
+    conj_num: {
+      pasos: [
+        "1. Unión (∪) junta; intersección (∩) exige ambos; complemento (ᶜ) es lo que falta en ℝ.",
+        "2. Corchete cerrado [ ] incluye el borde; paréntesis ( ) o ] [ lo excluye."
+      ],
+      trampa: "Dejar cerrado el extremo al calcular el complemento de un intervalo cerrado.",
+      svg: '<svg viewBox="0 0 340 110"><line x1="25" y1="56" x2="315" y2="56" stroke="var(--mut)" stroke-width="1.8"/><line x1="85" y1="56" x2="235" y2="56" stroke="var(--pri)" stroke-width="5"/><circle cx="85" cy="56" r="6" fill="var(--card)" stroke="var(--pri)" stroke-width="2.5"/><circle cx="235" cy="56" r="6" fill="var(--pri)"/><text x="85" y="84" font-size="10" text-anchor="middle" fill="currentColor">abierto</text><text x="235" y="84" font-size="10" text-anchor="middle" fill="var(--pri)">cerrado</text></svg>'
+    },
+    funciones: {
+      pasos: [
+        "1. Dominio: sin división entre 0 ni raíz par de negativos.",
+        "2. Composición (f∘g)(x): evalúa primero g(x) y luego mételo en f.",
+        "3. Sistemas 2×2: 1 cruce (única), coinciden (infinitas), paralelas (sin solución)."
+      ],
+      trampa: "Evaluar de izquierda a derecha en vez de adentro hacia afuera.",
+      svg: '<svg viewBox="0 0 340 110"><rect x="24" y="32" width="84" height="44" rx="8" fill="none" stroke="var(--pri)" stroke-width="2"/><text x="66" y="59" font-size="11" text-anchor="middle" fill="currentColor">1. g(x)</text><path d="M114 54 L148 54" stroke="var(--ok)" stroke-width="2.5"/><rect x="154" y="32" width="84" height="44" rx="8" fill="none" stroke="var(--ok)" stroke-width="2"/><text x="196" y="59" font-size="11" text-anchor="middle" fill="currentColor">2. f(·)</text><path d="M244 54 L276 54" stroke="var(--pri)" stroke-width="2.5"/><text x="302" y="59" font-size="12" text-anchor="middle" fill="var(--pri)">y</text></svg>'
+    },
+    func_inversas: {
+      pasos: [
+        "1. Dom(f⁻¹) = Ámbito(f) y Ámbito(f⁻¹) = Dom(f).",
+        "2. En f(x) = a√(x − h) + k, h mueve en x (signo opuesto) y k mueve en y."
+      ],
+      trampa: "Olvidar restringir el dominio al invertir una función con raíz.",
+      svg: '<svg viewBox="0 0 340 110"><line x1="35" y1="96" x2="295" y2="14" stroke="var(--mut)" stroke-dasharray="4 3"/><path d="M55 86 Q155 58 285 24" fill="none" stroke="var(--pri)" stroke-width="2.5"/><circle cx="55" cy="86" r="4.5" fill="var(--ok)"/></svg>'
+    },
+    func_exp: {
+      pasos: [
+        "1. Si a > 1 crece; si 0 < a < 1 decrece. Siempre pasa por (0, 1).",
+        "2. Igualando bases (aᵘ = aᵛ ⇒ u = v) o aplicando logaritmos."
+      ],
+      trampa: "Pensar que aˣ puede ser 0 o negativa.",
+      svg: '<svg viewBox="0 0 340 110"><line x1="25" y1="86" x2="315" y2="86" stroke="var(--mut)" stroke-dasharray="3 3"/><path d="M35 84 Q175 78 295 18" fill="none" stroke="var(--pri)" stroke-width="2.5"/><circle cx="155" cy="67" r="4" fill="var(--ok)"/><text x="172" y="64" font-size="10" fill="var(--ok)">(0, 1)</text></svg>'
+    },
+    func_log: {
+      pasos: [
+        "1. logₐ(x) = y ⇔ aʸ = x. Producto → suma; cociente → resta; potencia baja.",
+        "2. Al resolver ecuaciones, verifica siempre que el argumento sea > 0."
+      ],
+      trampa: "Conservar soluciones donde el argumento del logaritmo queda ≤ 0.",
+      svg: '<svg viewBox="0 0 340 110"><line x1="85" y1="12" x2="85" y2="98" stroke="var(--bad)" stroke-dasharray="4 3"/><path d="M98 92 Q155 56 300 32" fill="none" stroke="var(--pri)" stroke-width="2.5"/><text x="180" y="98" font-size="10" fill="var(--bad)">Dominio: x &gt; 0</text></svg>'
+    },
+    med_posicion: {
+      pasos: [
+        "1. Ordena de menor a mayor: moda = más repetida, mediana = centro, Q1/Q3 = mitades.",
+        "2. Asimetría: cola derecha → media > mediana > moda; cola izquierda → media < mediana < moda."
+      ],
+      trampa: "Calcular mediana o cuartiles sin ordenar los datos primero.",
+      svg: '<svg viewBox="0 0 340 118"><line x1="24" y1="92" x2="316" y2="92" stroke="var(--mut)" stroke-width="1.3"/><path d="M30 90 C78 88, 102 24, 134 24 C178 24, 218 82, 308 89" fill="none" stroke="var(--pri)" stroke-width="2.5"/><line x1="134" y1="24" x2="134" y2="92" stroke="var(--ok)" stroke-dasharray="3 3"/><line x1="168" y1="45" x2="168" y2="92" stroke="var(--est)" stroke-dasharray="3 3"/><line x1="210" y1="72" x2="210" y2="92" stroke="var(--bad)" stroke-dasharray="3 3"/><text x="134" y="109" font-size="10" text-anchor="middle" fill="var(--ok)">Moda</text><text x="168" y="109" font-size="10" text-anchor="middle" fill="var(--est)">Mediana</text><text x="212" y="109" font-size="10" text-anchor="middle" fill="var(--bad)">Media</text></svg>'
+    },
+    media_pond: {
+      pasos: [
+        "1. Media ponderada: Σ(wᵢ · xᵢ) / Σwᵢ (con pesos en proporción o frecuencia).",
+        "2. Intervalos: usa marca de clase xᵢ = (LI + LS)/2 antes de ponderar."
+      ],
+      trampa: "Promediar notas sin multiplicar cada rubro por su porcentaje.",
+      svg: '<svg viewBox="0 0 340 105"><rect x="35" y="28" width="270" height="48" rx="10" fill="none" stroke="var(--est)" stroke-width="2"/><text x="170" y="50" font-size="13" text-anchor="middle" fill="var(--est)">x̄ = Σ(wᵢ · xᵢ) / Σwᵢ</text><text x="170" y="68" font-size="10" text-anchor="middle" fill="currentColor">Punto medio en intervalos: (LI + LS) / 2</text></svg>'
+    },
+    est_prob_mep: {
+      pasos: [
+        "1. RIQ = Q3 − Q1; CV = (s / x̄) · 100% (menor CV = más homogéneo).",
+        "2. Probabilidad: P(Aᶜ) = 1 − P(A); P(A ∪ B) = P(A) + P(B) − P(A ∩ B)."
+      ],
+      trampa: "Contar dos veces la intersección en uniones o confundir 'al menos dos' con 'solo dos'.",
+      svg: '<svg viewBox="0 0 340 116"><line x1="30" y1="54" x2="310" y2="54" stroke="var(--mut)" stroke-width="1.6"/><rect x="92" y="30" width="142" height="48" fill="none" stroke="var(--pri)" stroke-width="2.4"/><line x1="162" y1="30" x2="162" y2="78" stroke="var(--ok)" stroke-width="2.8"/><text x="92" y="98" font-size="10" text-anchor="middle" fill="currentColor">Q1</text><text x="162" y="98" font-size="10" text-anchor="middle" fill="var(--ok)">Mediana</text><text x="234" y="98" font-size="10" text-anchor="middle" fill="currentColor">Q3</text></svg>'
+    }
+  };
+
+  if (typeof window.abrirExplicacionTema === "function" && typeof MEP_CATALOG === "object") {
+    const origExp = window.abrirExplicacionTema;
+    window.abrirExplicacionTema = function (temaKey, volverFn) {
+      origExp(temaKey, volverFn);
+      const guia = GUIAS_COMPLETAS[temaKey];
+      if (!guia) return;
+      const app = document.getElementById("app");
+      if (!app) return;
+      app.querySelectorAll('[id^="exp-box-"]').forEach((box) => {
+        if (box.dataset.guiaLista === "1") return;
+        const pasosHtml = guia.pasos.map((p) => `<li style="margin-bottom:4px">${p}</li>`).join("");
+        box.insertAdjacentHTML(
+          "beforeend",
+          `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">` +
+            `<div style="font-weight:700;margin-bottom:4px">Cómo resolver paso a paso</div>` +
+            `<ol style="margin:0 0 8px 18px;padding:0;font-size:.92rem">${pasosHtml}</ol>` +
+            `<div style="max-width:340px;margin:6px 0">${guia.svg}</div>` +
+            `<p class="mut" style="margin:6px 0 0;font-size:.86rem"><b>Trampa MEP:</b> ${guia.trampa}</p>` +
+          `</div>`
+        );
+        box.dataset.guiaLista = "1";
+      });
+    };
+  }
+})();
 </script>
 </body>
 </html>
